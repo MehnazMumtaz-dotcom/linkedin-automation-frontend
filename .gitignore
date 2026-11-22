@@ -1,0 +1,53 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+*.tsbuildinfo
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+.env*.local
+.env
+.env.development
+.env.production
+
+# vercel
+.vercel
+
+# Puppeteer
+fb_puppeteer_profile/
+ig_puppeteer_profile/
+ig_puppeteer_profile_grow/
+xavier_puppeteer_inbox_profile/
+xavier_puppeteer_profile/
+*puppeteer_profile*/
+*.png
+fb_debug.json
+fb_graphql_payload.json
+ls_payloads.json
+final_reliable.json
+
+# MCP
+mcp_config.json
+
+#AGENTS
+AGENTS.md
+CLAUDE.md
