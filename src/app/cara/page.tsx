@@ -32,6 +32,7 @@ import {
   ShieldOff,
 } from "lucide-react";
 import { BotSwitcher } from "@/components/BotSwitcher";
+import { SessionPill } from "@/components/SessionPill";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -211,32 +212,14 @@ function CaraInner() {
           router.push("/");
         } else {
           setIsAuthenticated(true);
+          setChecking(false);
         }
       })
-      .catch(() => router.push("/"))
-      .finally(() => setChecking(false));
+      // Stay in the "checking" state while redirecting so data effects don't fire.
+      .catch(() => router.push("/"));
   }, [router]);
 
-  const sessionStatusConfig = () => {
-    if (!isAuthenticated) {
-      return {
-        icon: <ShieldOff size={18} />,
-        label: "Not Connected",
-        color: "#6b7280",
-        bg: "rgba(107,114,128,0.08)",
-        border: "rgba(107,114,128,0.2)",
-      };
-    }
-    return {
-      icon: <ShieldCheck size={18} />,
-      label: "Session Connected",
-      color: "#34d399",
-      bg: "rgba(52,211,153,0.08)",
-      border: "rgba(52,211,153,0.2)",
-    };
-  };
 
-  const sessionStatus = sessionStatusConfig();
 
   // ── Personas loading ──
   const loadPersonas = useCallback(async () => {
@@ -523,8 +506,8 @@ function CaraInner() {
           borderColor: "rgba(255,255,255,0.06)",
         }}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
-          <div className="flex items-center gap-4">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-y-3 px-4 sm:px-6 pr-16 sm:pr-20 py-3.5">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <button
               onClick={() => router.push("/scraper")}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer border active:scale-95 shadow-sm whitespace-nowrap"
@@ -559,7 +542,7 @@ function CaraInner() {
             </div>
             <BotSwitcher currentBotId="cara" />
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <button
               onClick={() => setShowAddModal(true)}
               className="flex items-center gap-2 text-sm px-4 py-2.5 rounded-xl font-bold transition-all cursor-pointer active:scale-95 whitespace-nowrap"
@@ -582,17 +565,7 @@ function CaraInner() {
             </button>
 
             {/* Session pill */}
-            <div
-              className="hidden sm:flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg border"
-              style={{
-                background: sessionStatus.bg,
-                borderColor: sessionStatus.border,
-                color: sessionStatus.color,
-              }}
-            >
-              {sessionStatus.icon}
-              <span className="font-semibold">{sessionStatus.label}</span>
-            </div>
+            <SessionPill />
           </div>
         </div>
       </header>
@@ -600,7 +573,7 @@ function CaraInner() {
       {/* Tab Bar */}
       <div className="relative z-10 mx-auto max-w-7xl px-6 pt-6">
         <div
-          className="flex items-center gap-1 p-1 rounded-xl w-fit overflow-x-auto shadow-sm"
+          className="flex items-center gap-1 p-1 rounded-xl w-fit max-w-full overflow-x-auto shadow-sm"
           style={{
             background: "rgba(255,255,255,0.03)",
             border: "1px solid rgba(255,255,255,0.06)",

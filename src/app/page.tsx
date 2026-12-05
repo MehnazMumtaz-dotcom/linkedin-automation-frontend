@@ -7,7 +7,7 @@ import { useSSE } from "@/contexts/SSEContext";
 
 export default function AuthPage() {
   const router = useRouter();
-  const { lastRenewedBot } = useSSE();
+  const { lastRenewedBot, sessionRenewedAt } = useSSE();
   const [cookieStr, setCookieStr] = useState("");
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
@@ -28,13 +28,13 @@ export default function AuthPage() {
 
   // Auto-authenticate when extension updates LinkedIn cookies via the API
   useEffect(() => {
-    if (lastRenewedBot !== "cindy") return;
+    if (lastRenewedBot !== "cindy" || !sessionRenewedAt) return;
     setSuccess("Session updated by extension — signing in...");
     fetch("/api/auth")
       .then((r) => r.json())
       .then((d) => { if (d.authenticated) router.push("/scraper"); })
       .catch(() => {});
-  }, [lastRenewedBot, router]);
+  }, [lastRenewedBot, sessionRenewedAt, router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

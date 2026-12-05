@@ -21,6 +21,9 @@ export interface CronStatus {
   running: boolean;
   suspended: boolean;
   lastRun: string | null;
+  relayActive?: boolean;
+  relayCronEnabled?: boolean;
+  engine?: "extension" | "python";
 }
 
 export interface CronStatuses {
@@ -58,6 +61,9 @@ interface SSEContextValue {
   markAllAsRead: () => void;
   /** Last bot whose session was renewed via extension — auth pages can watch this */
   lastRenewedBot: string | null;
+  /** Timestamp of the latest renewal — changes on EVERY renewal (lastRenewedBot
+   *  stays "cindy", so effects depending on it only fired the first time). */
+  sessionRenewedAt: number;
 }
 
 // ── Context ───────────────────────────────────────────────────────────────────
@@ -74,6 +80,7 @@ const SSEContext = createContext<SSEContextValue>({
   clearNotifications: () => {},
   markAllAsRead: () => {},
   lastRenewedBot: null,
+  sessionRenewedAt: 0,
 });
 
 const BOT_LABELS: Record<string, string> = {
@@ -105,6 +112,7 @@ export function SSEProvider({ children }: { children: React.ReactNode }) {
   const [escalations, setEscalations] = useState<any[]>([]);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [lastRenewedBot, setLastRenewedBot] = useState<string | null>(null);
+  const [sessionRenewedAt, setSessionRenewedAt] = useState(0);
 
   const esRef = useRef<EventSource | null>(null);
   const retryMsRef = useRef(INITIAL_RETRY_MS);
@@ -303,6 +311,7 @@ export function SSEProvider({ children }: { children: React.ReactNode }) {
       });
       // Signal consumers (e.g. auth page) that session is fresh
       setLastRenewedBot(botName);
+      setSessionRenewedAt(Date.now());
     });
 
     // ── cron status ───────────────────────────────────────────────────────
@@ -418,9 +427,10 @@ export function SSEProvider({ children }: { children: React.ReactNode }) {
       clearNotifications,
       markAllAsRead,
       lastRenewedBot,
+      sessionRenewedAt,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sessionAlerts, cronStatuses, isConnected, escalations, notifications, lastRenewedBot],
+    [sessionAlerts, cronStatuses, isConnected, escalations, notifications, lastRenewedBot, sessionRenewedAt],
   );
 
   return (

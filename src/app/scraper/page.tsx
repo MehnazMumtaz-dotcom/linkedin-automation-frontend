@@ -48,6 +48,7 @@ interface ScrapeResultItem {
 
 import { extractVanityName } from "@/lib/linkedin";
 import { BotSwitcher } from "@/components/BotSwitcher";
+import { SessionPill } from "@/components/SessionPill";
 import { readSSEStream } from "@/lib/sse";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -481,8 +482,8 @@ function ScraperPageInner() {
 
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-white/5 bg-[#0a0b14]/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-y-3 px-4 sm:px-6 pr-16 sm:pr-20 py-4">
+          <div className="flex flex-wrap items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-linear-to-br from-[#0077B5] to-[#00b4d8]">
               <Linkedin size={18} fill="white" stroke="white" />
             </div>
@@ -495,20 +496,8 @@ function ScraperPageInner() {
             <BotSwitcher currentBotId="scraper" />
           </div>
 
-          <div className="flex items-center gap-3">
-            {userName && (
-              <div
-                className="hidden sm:flex items-center gap-2 text-xs px-3 py-1.5 rounded-xl border"
-                style={{
-                  background: "rgba(52,211,153,0.1)",
-                  borderColor: "rgba(52,211,153,0.2)",
-                  color: "#34d399",
-                }}
-              >
-                <ShieldCheck size={14} />
-                <span className="font-bold">Session Connected</span>
-              </div>
-            )}
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            {userName && <SessionPill />}
 
             {/* Clear data button */}
             {(results.length > 0 || profileUrls.trim()) && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Info, HardDrive, Database } from "lucide-react";
 
 interface StorageStatus {
@@ -30,9 +30,14 @@ function dbBadge(db?: StorageStatus["database"]): { label: string; color: string
  * hover / keyboard focus, so it never clutters the screen.
  */
 export function StorageInfo() {
-  const [open, setOpen] = useState(false);
+  // Hover/focus shows the panel; a click/tap pins it open until Escape or an
+  // outside click (so clicking the badge never closes what hovering opened).
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const open = hovered || pinned;
   const [status, setStatus] = useState<StorageStatus | null>(null);
   const [failed, setFailed] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
     try {
@@ -50,33 +55,79 @@ export function StorageInfo() {
   }, []);
 
   const show = () => {
-    setOpen(true);
+    setHovered(true);
     void load();
+  };
+  const close = () => {
+    setHovered(false);
+    setPinned(false);
   };
 
   const badge = failed ? { label: "Backend offline", color: "#f87171" } : dbBadge(status?.database);
   const browserItems = status?.browser.items ?? BROWSER_ITEMS_FALLBACK;
 
+  // Close on Escape / outside click when opened by click or tap.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    const onDown = (e: MouseEvent | TouchEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) close();
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("touchstart", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("touchstart", onDown);
+    };
+  }, [open]);
+
+  // Status dot on the badge itself, so DB problems are visible without hovering.
+  useEffect(() => {
+    void load();
+  }, [load]);
+
   return (
+    // z-index above every other fixed layer (notification centre uses 10000),
+    // and a visible, high-contrast button. The old badge was 28px, 40% white on
+    // a near-black background and sat under other layers, so it was effectively
+    // invisible; the session-expired banner (z 9999, bottom-left) also
+    // covered it completely. It now sits above that banner. An invisible strip bridges the gap to the tooltip so it no
+    // longer closes while the mouse moves onto it.
     <div
-      className="fixed bottom-6 left-6 z-[9998]"
+      ref={rootRef}
+      className="fixed bottom-16 left-5 z-[10050]"
       onMouseEnter={show}
-      onMouseLeave={() => setOpen(false)}
-      onFocus={show}
-      onBlur={() => setOpen(false)}
+      onMouseLeave={() => setHovered(false)}
     >
       <button
         type="button"
         aria-label="Storage information"
-        className="flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-[#0d0d0f]/80 text-white/40 backdrop-blur-md transition-colors hover:text-white focus:text-white focus:outline-none cursor-help"
+        aria-expanded={open}
+        onClick={() => {
+          setPinned((p) => !p);
+          void load();
+        }}
+        onFocus={show}
+        onBlur={() => setHovered(false)}
+        className="relative flex h-9 w-9 items-center justify-center rounded-full border border-sky-400/40 bg-[#111827] text-sky-300 shadow-lg shadow-black/50 transition-colors hover:border-sky-300 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 cursor-pointer"
       >
-        <Info size={14} />
+        <Info size={18} />
+        <span
+          aria-hidden
+          className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border border-[#111827]"
+          style={{ background: badge.color }}
+        />
       </button>
 
       {open && (
+        <div className="absolute bottom-full left-0 h-3 w-72" aria-hidden />
+      )}
+      {open && (
         <div
           role="tooltip"
-          className="absolute bottom-9 left-0 w-72 rounded-2xl border border-white/[0.08] bg-[#0d0d0f]/95 p-4 text-left shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)] backdrop-blur-2xl"
+          className="absolute bottom-full left-0 mb-3 w-72 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-white/[0.08] bg-[#0d0d0f]/95 p-4 text-left shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)] backdrop-blur-2xl"
         >
           <p className="mb-3 text-[9px] font-black uppercase tracking-[0.2em] text-white/30">Storage</p>
 

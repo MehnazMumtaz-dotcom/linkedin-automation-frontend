@@ -15,6 +15,10 @@ async function proxy(req: NextRequest): Promise<NextResponse> {
   headers.delete("host");
   // Lets the backend sit behind a free ngrok tunnel (skips the browser warning page)
   headers.set("ngrok-skip-browser-warning", "true");
+  // Keep an optional backend API key server-side; browser callers never receive it.
+  if (process.env.EXPRESS_API_KEY && !headers.has("x-api-key")) {
+    headers.set("x-api-key", process.env.EXPRESS_API_KEY);
+  }
 
   try {
     const upstream = await fetch(target, {

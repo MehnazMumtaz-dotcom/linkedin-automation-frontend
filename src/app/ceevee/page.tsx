@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { BotSwitcher } from "@/components/BotSwitcher";
+import { SessionPill } from "@/components/SessionPill";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -383,32 +384,14 @@ export default function CeeveePage() {
           router.push("/");
         } else {
           setIsAuthenticated(true);
+          setChecking(false);
         }
       })
-      .catch(() => router.push("/"))
-      .finally(() => setChecking(false));
+      // Stay in the "checking" state while redirecting so data effects don't fire.
+      .catch(() => router.push("/"));
   }, [router]);
 
-  const sessionStatusConfig = () => {
-    if (!isAuthenticated) {
-      return {
-        icon: <ShieldOff size={18} />,
-        label: "Not Connected",
-        color: "#6b7280",
-        bg: "rgba(107,114,128,0.08)",
-        border: "rgba(107,114,128,0.2)",
-      };
-    }
-    return {
-      icon: <ShieldCheck size={18} />,
-      label: "Session Connected",
-      color: "#34d399",
-      bg: "rgba(52,211,153,0.08)",
-      border: "rgba(52,211,153,0.2)",
-    };
-  };
 
-  const sessionStatus = sessionStatusConfig();
 
   // Check for pre-scraped data from scraper page
   useEffect(() => {
@@ -718,8 +701,8 @@ export default function CeeveePage() {
           borderColor: "rgba(255,255,255,0.06)",
         }}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
-          <div className="flex items-center gap-4">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-y-3 px-4 sm:px-6 pr-16 sm:pr-20 py-3.5">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <div className="flex items-center justify-center rounded-lg shadow-lg" style={{ width: 32, height: 32, background: "linear-gradient(135deg, #0284c7, #00b4d8)" }}>
               <Search size={16} stroke="white" />
             </div>
@@ -743,17 +726,7 @@ export default function CeeveePage() {
             )}
 
             {/* Session pill */}
-            <div
-              className="hidden sm:flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg border"
-              style={{
-                background: sessionStatus.bg,
-                borderColor: sessionStatus.border,
-                color: sessionStatus.color,
-              }}
-            >
-              {sessionStatus.icon}
-              <span className="font-semibold">{sessionStatus.label}</span>
-            </div>
+            <SessionPill />
           </div>
         </div>
       </header>
