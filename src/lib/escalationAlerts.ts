@@ -36,3 +36,31 @@ export function dueEscalationAlerts<T extends PendingEscalation>(pending: T[], m
 
   return { alerts, memory: next };
 }
+
+const CLEARED_KEY = "cleared_escalations";
+
+/**
+ * Identifies one showing of an open escalation in the bell. "Clear All" hides
+ * that showing; a newer message or the next 12-hour reminder shows it again.
+ */
+export function bellKey(escalation: PendingEscalation, now = Date.now()): string {
+  const round = Math.max(0, Math.floor((now - Date.parse(escalation.createdAt)) / REMINDER_AFTER_MS)) || 0;
+  return `${escalation.id ?? escalation._id}:${escalation.createdAt}:${round}`;
+}
+
+export function readCleared(): string[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CLEARED_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writeCleared(keys: string[]): string[] {
+  const kept = keys.slice(-200);
+  try {
+    localStorage.setItem(CLEARED_KEY, JSON.stringify(kept));
+  } catch {}
+  return kept;
+}

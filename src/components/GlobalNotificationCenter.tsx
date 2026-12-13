@@ -3,12 +3,16 @@
 import { useState, useEffect, useRef } from "react";
 import { Bell, BellOff, CheckCircle, AlertCircle, Info, Trash2 } from "lucide-react";
 import { useSSE } from "@/contexts/SSEContext";
-import { isOverdue } from "@/lib/escalationAlerts";
+import { bellKey, isOverdue, readCleared, writeCleared } from "@/lib/escalationAlerts";
 
 export function GlobalNotificationCenter() {
   const { sessionAlerts, escalations, notifications, clearNotifications, markAllAsRead } = useSSE();
   const [isOpen, setIsOpen] = useState(false);
   const [openedAt, setOpenedAt] = useState(0);
+  // What "Clear All" hid. Escalations stay hidden after a reload; a session
+  // alert comes back on reload because the session still needs attention.
+  const [cleared, setCleared] = useState<string[]>(() => (typeof window === "undefined" ? [] : readCleared()));
+  const [clearedSessions, setClearedSessions] = useState<string[]>([]);
   const [permission, setPermission] = useState<NotificationPermission>("default");
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -18,7 +22,7 @@ export function GlobalNotificationCenter() {
   // Combine real-time active states with the dismissible UI history
   const displayItems = [
     // 1. All currently active Session Expirations
-    ...sessionAlerts.map((s, idx) => ({
+    ...sessionAlerts.filter((s) => !clearedSessions.includes(s.botId)).map((s, idx) => ({
       id: `session-active-${s.botId}`,
       title: `Session Expired — ${s.platform}`,
       body: `${s.platform} session has expired. Action required.`,
@@ -30,7 +34,7 @@ export function GlobalNotificationCenter() {
       isActive: true
     })),
     // 2. All currently pending Escalations
-    ...escalations.map((e) => ({
+    ...escalations.filter((e) => !cleared.includes(bellKey(e))).map((e) => ({
       id: `esc-active-${e.id ?? e._id}`,
       title: isOverdue(e.createdAt, openedAt) ? "Reminder — Unresolved Escalation" : `Escalation — ${e.platform}`,
       body: `${e.senderName}: "${e.lastMessage?.slice(0, 80) || ''}..."\n\nReason: ${e.reason}`,
@@ -85,6 +89,13 @@ export function GlobalNotificationCenter() {
     setIsOpen(!isOpen);
   };
 
+  // Empties the list. Escalations are only hidden here, not resolved.
+  const clearAll = () => {
+    setCleared((previous) => writeCleared([...previous, ...escalations.map((e) => bellKey(e))]));
+    setClearedSessions(sessionAlerts.map((s) => s.botId));
+    clearNotifications();
+  };
+
   const getIcon = (type: string) => {
     switch(type) {
       case "session": return <AlertCircle className="text-red-500 w-5 h-5 flex-shrink-0" />;
@@ -135,7 +146,7 @@ export function GlobalNotificationCenter() {
             </div>
             {displayItems.length > 0 && (
               <button 
-                onClick={clearNotifications}
+                onClick={clearAll}
                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.02] text-white/40 hover:bg-red-500/10 hover:text-red-400 text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer border border-white/[0.05] hover:border-red-500/20"
               >
                 <Trash2 size={10} /> Clear All
@@ -175,7 +186,7 @@ export function GlobalNotificationCenter() {
                   <CheckCircle size={24} className="text-emerald-500/40" />
                 </div>
                 <p className="text-white/60 text-xs font-bold tracking-tight">All Caught Up</p>
-                <p className="text-white/20 text-[10px] mt-1 uppercase tracking-widest font-black">No active escalations</p>
+                <p className="text-white/20 text-[10px] mt-1 uppercase tracking-widest font-black">{escalations.length > 0 ? `${escalations.length} still open in the Escalations tab` : "No active escalations"}</p>
               </div>
             ) : (
               displayItems.map((notif) => (
