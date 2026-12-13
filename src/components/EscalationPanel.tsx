@@ -381,7 +381,7 @@ export function EscalationPanel({ botId, accentColor }: Props) {
                       <span style={{ color: "rgba(255,255,255,0.25)", fontSize: 10, fontWeight: 600, display: "block", marginBottom: 3 }}>
                         LAST MESSAGE
                       </span>
-                      {esc.lastMessage.length > 150 ? esc.lastMessage.slice(0, 150) + "..." : esc.lastMessage}
+                      <span style={{ whiteSpace: "pre-line" }}>{esc.lastMessage.length > 600 ? esc.lastMessage.slice(0, 600) + "..." : esc.lastMessage}</span>
                     </div>
 
                     {/* Reason */}

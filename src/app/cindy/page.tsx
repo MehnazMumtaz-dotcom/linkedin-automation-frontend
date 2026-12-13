@@ -56,6 +56,7 @@ interface UnreadMessage {
   senderUrn: string;
   deliveredAt: number;
   status: string;
+  parts?: Array<{ messageId: string; text: string }>;
 }
 
 interface CronLogEntry {
@@ -102,9 +103,12 @@ function CindyContent() {
   const [dataFetching, setDataFetching] = useState(true);
   const { escalations, cronStatuses, sessionRenewedAt, sessionAlerts } = useSSE();
   const pendingEscalations = escalations.filter(e => e.botId === "cindy").length;
-  // Already handed to a person: Cindy will not reply to this exact message.
-  const isEscalated = (msg: UnreadMessage) =>
-    escalations.some(e => e.botId === "cindy" && e.senderName === msg.senderName && e.lastMessage === msg.messageText);
+  const partsOf = (msg: UnreadMessage) =>
+    msg.parts?.length ? msg.parts : [{ messageId: msg.messageId || `${msg.conversationUrn}:${msg.deliveredAt}`, text: msg.messageText }];
+  // Already handed to a person: Cindy will not reply to this message.
+  const isEscalated = (msg: UnreadMessage, text: string) =>
+    escalations.some(e => e.botId === "cindy" && e.senderName === msg.senderName && `\n${e.lastMessage}\n`.includes(`\n${text}\n`));
+  const openParts = (msg: UnreadMessage) => partsOf(msg).filter(part => !isEscalated(msg, part.text));
 
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabId>((searchParams.get("tab") as TabId) || "inbox");
@@ -505,13 +509,15 @@ function CindyContent() {
       return;
     }
     setReplying((prev) => ({ ...prev, [msg.conversationUrn]: true }));
+    const parts = openParts(msg);
     try {
       const res = await fetch("/api/cindy/inbox", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           conversationUrn: msg.conversationUrn,
-          messageText: msg.messageText,
+          messageText: parts.map(part => part.text).join("\n"),
+          parts,
           senderName: msg.senderName,
           autoSend: false,
         }),
@@ -522,6 +528,8 @@ function CindyContent() {
         return;
       }
       if (data.success) {
+        const answered: Array<{ messageId: string; text: string }> = data.answered ?? parts;
+        const answeredText = answered.map(part => part.text).join("\n");
         let sent = false;
         if (sendNow) {
           const relaySend = await sendWithExtension(viewerUrn, msg.conversationUrn, data.reply);
@@ -535,11 +543,12 @@ function CindyContent() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               conversationUrn: msg.conversationUrn,
-              messageId: msg.messageId || `${msg.conversationUrn}:${msg.deliveredAt}`,
-              messageText: msg.messageText,
+              messageId: answered[answered.length - 1].messageId,
+              messageText: answeredText,
               replyText: data.reply,
               senderName: msg.senderName,
               senderUrn: msg.senderUrn,
+              parts: answered,
             }),
           });
           if (!persisted.ok) { showToast("Reply was sent, but Cindy could not save its record.", "error"); return; }
@@ -548,7 +557,7 @@ function CindyContent() {
         setProcessedReplies((prev) => [
           {
             senderName: msg.senderName,
-            messageText: msg.messageText,
+            messageText: answeredText,
             reply: data.reply,
             conversationUrn: msg.conversationUrn,
             sentAt: new Date().toISOString(),
@@ -561,9 +570,10 @@ function CindyContent() {
           setAwaitingMessages((prev) => prev.filter((m) => m.conversationUrn !== msg.conversationUrn));
         }
         showToast(
-          sent
+          (sent
             ? `Reply sent to ${msg.senderName}!`
-            : `Reply generated for ${msg.senderName}.`,
+            : `Reply generated for ${msg.senderName}.`)
+            + (data.escalatedCount ? ` ${data.escalatedCount} message(s) went to Escalations.` : ""),
           "success"
         );
       } else {
@@ -952,7 +962,11 @@ function CindyContent() {
 
             {/* Unread Message Cards */}
             <div className="grid gap-4">
-              {[...unreadMessages, ...awaitingMessages].map((msg, idx) => (
+              {[...unreadMessages, ...awaitingMessages].map((msg, idx) => {
+                const parts = partsOf(msg);
+                const open = openParts(msg).length;
+                const handedOver = parts.length - open;
+                return (
                 <Fragment key={`${msg.status}-${msg.conversationUrn}`}>
                 {idx === unreadMessages.length && awaitingMessages.length > 0 && (
                   <div className="mt-2 flex items-center gap-2 text-xs text-gray-500">
@@ -1015,7 +1029,7 @@ function CindyContent() {
                               UNREAD
                             </span>
                           )}
-                          {isEscalated(msg) && (
+                          {handedOver > 0 && (
                             <span
                               className="px-1.5 py-0.5 rounded text-[9px] font-bold"
                               style={{
@@ -1024,17 +1038,24 @@ function CindyContent() {
                                 border: "1px solid rgba(239,68,68,0.25)",
                               }}
                             >
-                              HUMAN APPROVAL · IN ESCALATIONS
+                              {open ? `${handedOver} OF ${parts.length} IN ESCALATIONS` : "HUMAN APPROVAL · IN ESCALATIONS"}
                             </span>
                           )}
                         </div>
-                        <p className="text-sm text-gray-300 leading-relaxed">
-                          {msg.messageText}
-                        </p>
+                        <div className="space-y-1">
+                          {parts.map((part) => (
+                            <p key={part.messageId} className="text-sm text-gray-300 leading-relaxed whitespace-pre-line">
+                              {part.text}
+                              {isEscalated(msg, part.text) && (
+                                <span className="ml-2 align-middle text-[9px] font-bold text-red-400">ESCALATED</span>
+                              )}
+                            </p>
+                          ))}
+                        </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
-                      {isEscalated(msg) ? (
+                      {handedOver > 0 && (
                         <button
                           onClick={() => handleTabChange("escalation")}
                           className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg font-semibold border transition-all cursor-pointer"
@@ -1047,7 +1068,8 @@ function CindyContent() {
                           <AlertTriangle size={12} />
                           View escalation
                         </button>
-                      ) : (
+                      )}
+                      {open > 0 && (
                       <>
                       <button
                         onClick={() => replyToMessage(msg, false)}
@@ -1093,7 +1115,8 @@ function CindyContent() {
                   </div>
                 </div>
                 </Fragment>
-              ))}
+                );
+              })}
             </div>
 
             {/* Processed Replies */}
