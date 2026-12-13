@@ -53,7 +53,7 @@ interface SSEContextValue {
   refreshCronStatus: () => Promise<void>;
   /** Active escalations */
   escalations: any[];
-  setEscalations: (items: any[]) => void;
+  setEscalations: React.Dispatch<React.SetStateAction<any[]>>;
   /** Legacy Append-only Notifications (for one-off alerts if needed) */
   notifications: AppNotification[];
   addNotification: (notif: Omit<AppNotification, "id" | "timestamp" | "read">) => void;
@@ -329,7 +329,10 @@ export function SSEProvider({ children }: { children: React.ReactNode }) {
       // Update escalations state to increment badge immediately
       setEscalations(prev => {
         // Avoid duplicates if SSE fires multiple times for same event
-        if (prev.some(esc => esc.botId === botId && esc.senderName === senderName)) return prev;
+        // A newer message from the same person replaces the one shown.
+        if (prev.some(esc => esc.botId === botId && esc.senderName === senderName)) {
+          return prev.map(esc => (esc.botId === botId && esc.senderName === senderName ? { ...esc, ...data } : esc));
+        }
         const syntheticId = `sse_${botId}_${senderName}_${Date.now()}`;
         return [...prev, { ...data, id: syntheticId, sender_name: senderName, senderName, status: "pending", created_at: new Date().toISOString() }];
       });

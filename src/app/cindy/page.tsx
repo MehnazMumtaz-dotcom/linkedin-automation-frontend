@@ -102,6 +102,9 @@ function CindyContent() {
   const [dataFetching, setDataFetching] = useState(true);
   const { escalations, cronStatuses, sessionRenewedAt, sessionAlerts } = useSSE();
   const pendingEscalations = escalations.filter(e => e.botId === "cindy").length;
+  // Already handed to a person: Cindy will not reply to this exact message.
+  const isEscalated = (msg: UnreadMessage) =>
+    escalations.some(e => e.botId === "cindy" && e.senderName === msg.senderName && e.lastMessage === msg.messageText);
 
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabId>((searchParams.get("tab") as TabId) || "inbox");
@@ -363,6 +366,14 @@ function CindyContent() {
           "success"
         );
         fetchCronStatus();
+        // Check the inbox straight away, so the log says what is waiting.
+        if (action === "start") {
+          setShowCronLogs(true);
+          void runCindyNow().then(() => {
+            void fetchCronStatus();
+            if (activeTab === "inbox") void fetchInbox();
+          });
+        }
       } else {
         showToast(data.error || `Failed to ${action} cron`, "error");
       }
@@ -506,6 +517,10 @@ function CindyContent() {
         }),
       });
       const data = await res.json();
+      if (data.success && data.escalated) {
+        showToast(`${msg.senderName}'s message needs human approval. Cindy did not reply — see the Escalations tab.`, "success");
+        return;
+      }
       if (data.success) {
         let sent = false;
         if (sendNow) {
@@ -1000,6 +1015,18 @@ function CindyContent() {
                               UNREAD
                             </span>
                           )}
+                          {isEscalated(msg) && (
+                            <span
+                              className="px-1.5 py-0.5 rounded text-[9px] font-bold"
+                              style={{
+                                background: "rgba(239,68,68,0.1)",
+                                color: "#f87171",
+                                border: "1px solid rgba(239,68,68,0.25)",
+                              }}
+                            >
+                              HUMAN APPROVAL · IN ESCALATIONS
+                            </span>
+                          )}
                         </div>
                         <p className="text-sm text-gray-300 leading-relaxed">
                           {msg.messageText}
@@ -1007,6 +1034,21 @@ function CindyContent() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
+                      {isEscalated(msg) ? (
+                        <button
+                          onClick={() => handleTabChange("escalation")}
+                          className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg font-semibold border transition-all cursor-pointer"
+                          style={{
+                            borderColor: "rgba(239,68,68,0.25)",
+                            color: "#f87171",
+                            background: "rgba(239,68,68,0.08)",
+                          }}
+                        >
+                          <AlertTriangle size={12} />
+                          View escalation
+                        </button>
+                      ) : (
+                      <>
                       <button
                         onClick={() => replyToMessage(msg, false)}
                         disabled={replying[msg.conversationUrn]}
@@ -1045,6 +1087,8 @@ function CindyContent() {
                         )}
                         Auto-Reply
                       </button>
+                      </>
+                      )}
                     </div>
                   </div>
                 </div>

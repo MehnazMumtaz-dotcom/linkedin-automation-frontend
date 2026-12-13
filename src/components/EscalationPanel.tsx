@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { AlertTriangle, CheckCircle, Bell, RefreshCw, User, Trash2, X, ChevronRight } from "lucide-react";
+import { useSSE } from "@/contexts/SSEContext";
 
 interface Escalation {
   id: string;
@@ -136,7 +137,16 @@ export function EscalationPanel({ botId, accentColor }: Props) {
     }
   }, [botId, filter]);
 
-  useEffect(() => { load(); }, [load]);
+  // Reload by itself when an escalation arrives or changes while the tab is open.
+  const { escalations: live, setEscalations: setLive } = useSSE();
+  const liveKey = live.filter((e) => e.botId === botId).map((e) => `${e.id}:${e.lastMessage}`).join("|");
+  useEffect(() => { load(); }, [load, liveKey]);
+
+  // Keep the badge and the inbox labels in step with what was closed here.
+  const forget = (id: string) => {
+    const closed = escalations.find((e) => e.id === id);
+    if (closed) setLive((prev) => prev.filter((e) => !(e.botId === botId && e.senderName === closed.senderName)));
+  };
 
   function closeDialog() {
     setDialog((d) => ({ ...d, open: false }));
@@ -148,6 +158,7 @@ export function EscalationPanel({ botId, accentColor }: Props) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, status: "resolved" }),
     });
+    forget(id);
     load();
   };
 
@@ -161,6 +172,7 @@ export function EscalationPanel({ botId, accentColor }: Props) {
         closeDialog();
         await fetch(`/api/escalation?id=${id}`, { method: "DELETE" });
         setEscalations((prev) => prev.filter((e) => e.id !== id));
+        forget(id);
         load();
       },
     });
