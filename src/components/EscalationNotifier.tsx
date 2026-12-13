@@ -1,32 +1,32 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSSE } from "@/contexts/SSEContext";
+import { dueEscalationAlerts, type AlertMemory, type PendingEscalation } from "@/lib/escalationAlerts";
 
-const REMINDER_INTERVAL_MS = 12 * 60 * 60 * 1000;
 const ESCALATION_POLL_MS = 120_000;
+const ALERT_MEMORY_KEY = "escalation_alerts";
+
+interface EscalationRow extends PendingEscalation {
+  platform: string;
+  senderName: string;
+  lastMessage?: string;
+  reason: string;
+}
 
 const BOT_PATHS: Record<string, string> = {
   cindy: "/cindy",
 };
 
 export function EscalationNotifier() {
-  const { sessionAlerts, addNotification, setEscalations } = useSSE();
+  const { sessionAlerts, setEscalations, escalationSignal } = useSSE();
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
 
   // ── Escalation polling (separate from session SSE) ────────────────────────
-  const notifiedEscIds = useRef<Set<string>>(new Set());
-  const lastReminderCheck = useRef(0);
-
+  // The only place that raises escalation pop-ups. A live "new-escalation"
+  // event bumps escalationSignal, which re-runs this and fetches straight away.
   useEffect(() => {
-    // Restore dedup state from localStorage
-    try {
-      const stored = localStorage.getItem("escalation_notified_ids");
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) notifiedEscIds.current = new Set(parsed);
-      }
-    } catch {}
+    let cancelled = false;
 
     function fireNotification(title: string, body: string, tag: string) {
       if (
@@ -46,114 +46,61 @@ export function EscalationNotifier() {
         });
     }
 
+    function alertPending(pending: EscalationRow[]) {
+      let memory: AlertMemory = {};
+      try {
+        memory = JSON.parse(localStorage.getItem(ALERT_MEMORY_KEY) || "{}");
+      } catch {}
+
+      const due = dueEscalationAlerts(pending, memory, Date.now());
+      for (const { escalation: esc, id, reminder } of due.alerts) {
+        const title = reminder ? "Reminder — Unresolved Escalation" : `Escalation — ${esc.platform}`;
+        const body = `${esc.senderName}: "${String(esc.lastMessage ?? "").slice(0, 80)}..."\n\nReason: ${esc.reason}`;
+        fireNotification(title, body, `esc_${id}`);
+      }
+
+      try {
+        localStorage.setItem(ALERT_MEMORY_KEY, JSON.stringify(due.memory));
+      } catch {}
+    }
+
     let consecutiveFailures = 0;
     let pollTimer: ReturnType<typeof setTimeout> | null = null;
+
+    function scheduleNext(delay = ESCALATION_POLL_MS) {
+      if (cancelled) return;
+      if (pollTimer) clearTimeout(pollTimer);
+      pollTimer = setTimeout(pollEscalations, delay);
+    }
+
+    function backOff() {
+      consecutiveFailures++;
+      scheduleNext(Math.min(ESCALATION_POLL_MS * Math.pow(2, consecutiveFailures - 1), 30 * 60 * 1000));
+    }
 
     async function pollEscalations() {
       try {
         const res = await fetch("/api/escalation?status=pending", {
           cache: "no-store",
         });
+        if (cancelled) return;
 
         // Route doesn't exist on backend — stop spamming, back off
-        if (res.status === 404 || res.status === 502 || res.status === 503) {
-          consecutiveFailures++;
-          const backoffMs = Math.min(ESCALATION_POLL_MS * Math.pow(2, consecutiveFailures - 1), 30 * 60 * 1000);
-          pollTimer = setTimeout(pollEscalations, backoffMs);
-          return;
-        }
+        if (res.status === 404 || res.status === 502 || res.status === 503) return backOff();
 
         consecutiveFailures = 0; // reset on success
-        if (!res.ok) { scheduleNext(); return; }
+        if (!res.ok) return scheduleNext();
         const data = await res.json();
-        if (!data.success) { scheduleNext(); return; }
+        if (cancelled || !data.success) return scheduleNext();
 
-        const pending: any[] = data.escalations ?? [];
+        const pending: EscalationRow[] = data.escalations ?? [];
         setEscalations(pending);
-        let dirty = false;
-
-        for (const esc of pending) {
-          const id = String(esc.id || esc._id);
-          if (notifiedEscIds.current.has(id)) continue;
-          notifiedEscIds.current.add(id);
-          dirty = true;
-          
-          const title = `Escalation — ${esc.platform}`;
-          const body = `${esc.senderName}: "${esc.lastMessage.slice(0, 80)}..."\n\nReason: ${esc.reason}`;
-          
-          fireNotification(title, body, id);
-          addNotification({
-            title,
-            body,
-            type: "escalation",
-            botId: esc.botId,
-            platform: esc.platform
-          });
-        }
-
-        if (dirty) {
-          try {
-            localStorage.setItem(
-              "escalation_notified_ids",
-              JSON.stringify(Array.from(notifiedEscIds.current))
-            );
-          } catch {}
-        }
+        // "scope" means no LinkedIn account is connected: keep what was already alerted.
+        if (!data.scope) alertPending(pending);
+        scheduleNext();
       } catch {
-        consecutiveFailures++;
-        const backoffMs = Math.min(ESCALATION_POLL_MS * Math.pow(2, consecutiveFailures - 1), 30 * 60 * 1000);
-        pollTimer = setTimeout(pollEscalations, backoffMs);
-        return;
+        backOff();
       }
-
-      // 12-hour reminders
-      const now = Date.now();
-      if (now - lastReminderCheck.current > REMINDER_INTERVAL_MS) {
-        lastReminderCheck.current = now;
-        try {
-          const res = await fetch("/api/escalation/reminder", {
-            cache: "no-store",
-          });
-          if (res.ok) {
-            const data = await res.json();
-            let dirty = false;
-            for (const esc of data.escalations ?? []) {
-              const tag = `reminder_${esc.id}`;
-              if (notifiedEscIds.current.has(tag)) continue;
-              notifiedEscIds.current.add(tag);
-              dirty = true;
-              
-              const title = `Reminder — Unresolved Escalation (${esc.botId})`;
-              const body = `${esc.senderName} has been waiting since ${new Date(
-                esc.createdAt
-              ).toLocaleString()}.\n\nReason: ${esc.reason}`;
-              
-              fireNotification(title, body, tag);
-              addNotification({
-                title,
-                body,
-                type: "escalation",
-                botId: esc.botId,
-                platform: esc.platform || "unknown"
-              });
-            }
-            if (dirty) {
-              try {
-                localStorage.setItem(
-                  "escalation_notified_ids",
-                  JSON.stringify(Array.from(notifiedEscIds.current))
-                );
-              } catch {}
-            }
-          }
-      } catch {}
-      }
-
-      scheduleNext();
-    }
-
-    function scheduleNext() {
-      pollTimer = setTimeout(pollEscalations, ESCALATION_POLL_MS);
     }
 
     pollEscalations();
@@ -168,10 +115,11 @@ export function EscalationNotifier() {
     document.addEventListener("visibilitychange", onVisible);
 
     return () => {
+      cancelled = true;
       if (pollTimer) clearTimeout(pollTimer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, []);
+  }, [escalationSignal, setEscalations]);
 
   // ── Reset dismissed list when alerts change (new alert appeared) ──────────
   useEffect(() => {

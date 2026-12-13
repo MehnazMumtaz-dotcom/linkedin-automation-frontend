@@ -3,16 +3,17 @@
 import { useState, useEffect, useRef } from "react";
 import { Bell, BellOff, CheckCircle, AlertCircle, Info, Trash2 } from "lucide-react";
 import { useSSE } from "@/contexts/SSEContext";
+import { isOverdue } from "@/lib/escalationAlerts";
 
 export function GlobalNotificationCenter() {
   const { sessionAlerts, escalations, notifications, clearNotifications, markAllAsRead } = useSSE();
   const [isOpen, setIsOpen] = useState(false);
+  const [openedAt, setOpenedAt] = useState(0);
   const [permission, setPermission] = useState<NotificationPermission>("default");
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Derive active items
   const activeSessionBots = new Set(sessionAlerts.map(a => a.botId));
-  const activeEscalations = new Set(escalations.map(e => String(e.id ?? e._id)));
 
   // Combine real-time active states with the dismissible UI history
   const displayItems = [
@@ -31,7 +32,7 @@ export function GlobalNotificationCenter() {
     // 2. All currently pending Escalations
     ...escalations.map((e) => ({
       id: `esc-active-${e.id ?? e._id}`,
-      title: `Escalation — ${e.platform}`,
+      title: isOverdue(e.createdAt, openedAt) ? "Reminder — Unresolved Escalation" : `Escalation — ${e.platform}`,
       body: `${e.senderName}: "${e.lastMessage?.slice(0, 80) || ''}..."\n\nReason: ${e.reason}`,
       type: "escalation",
       botId: e.botId,
@@ -42,8 +43,7 @@ export function GlobalNotificationCenter() {
     })),
     // 3. Historical notifications (filter out ones that are currently active to prevent duplicates)
     ...notifications.filter(n => 
-      !(n.type === "session" && activeSessionBots.has(n.botId as string)) &&
-      !(n.type === "escalation" && activeEscalations.has(n.id))
+      !(n.type === "session" && activeSessionBots.has(n.botId as string))
     ).map(n => ({ ...n, isActive: false }))
   ].sort((a, b) => b.timestamp - a.timestamp);
 
@@ -80,6 +80,7 @@ export function GlobalNotificationCenter() {
   const toggleOpen = () => {
     if (!isOpen) {
       markAllAsRead();
+      setOpenedAt(Date.now());
     }
     setIsOpen(!isOpen);
   };

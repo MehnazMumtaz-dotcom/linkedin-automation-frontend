@@ -54,6 +54,8 @@ interface SSEContextValue {
   /** Active escalations */
   escalations: any[];
   setEscalations: React.Dispatch<React.SetStateAction<any[]>>;
+  /** Bumped when the server reports a new or changed escalation — refetch then */
+  escalationSignal: number;
   /** Legacy Append-only Notifications (for one-off alerts if needed) */
   notifications: AppNotification[];
   addNotification: (notif: Omit<AppNotification, "id" | "timestamp" | "read">) => void;
@@ -75,6 +77,7 @@ const SSEContext = createContext<SSEContextValue>({
   refreshCronStatus: async () => {},
   escalations: [],
   setEscalations: () => {},
+  escalationSignal: 0,
   notifications: [],
   addNotification: () => {},
   clearNotifications: () => {},
@@ -110,6 +113,7 @@ export function SSEProvider({ children }: { children: React.ReactNode }) {
   const [cronStatuses, setCronStatuses] = useState<CronStatuses | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [escalations, setEscalations] = useState<any[]>([]);
+  const [escalationSignal, setEscalationSignal] = useState(0);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [lastRenewedBot, setLastRenewedBot] = useState<string | null>(null);
   const [sessionRenewedAt, setSessionRenewedAt] = useState(0);
@@ -322,36 +326,8 @@ export function SSEProvider({ children }: { children: React.ReactNode }) {
     });
 
     // ── new escalation ────────────────────────────────────────────────────
-    es.addEventListener("new-escalation", (e: MessageEvent) => {
-      const data = JSON.parse(e.data);
-      const { botId, platform, senderName, reason } = data;
-      
-      // Update escalations state to increment badge immediately
-      setEscalations(prev => {
-        // Avoid duplicates if SSE fires multiple times for same event
-        // A newer message from the same person replaces the one shown.
-        if (prev.some(esc => esc.botId === botId && esc.senderName === senderName)) {
-          return prev.map(esc => (esc.botId === botId && esc.senderName === senderName ? { ...esc, ...data } : esc));
-        }
-        const syntheticId = `sse_${botId}_${senderName}_${Date.now()}`;
-        return [...prev, { ...data, id: syntheticId, sender_name: senderName, senderName, status: "pending", created_at: new Date().toISOString() }];
-      });
-
-      fireNotification(
-        `Escalation needed — ${platform}`,
-        `${BOT_LABELS[botId] ?? botId}: ${senderName} requires assistance. Reason: ${reason}`,
-        `esc_${botId}_${senderName}`,
-        true
-      );
-
-      addNotification({
-        title: `Escalation — ${platform}`,
-        body: `${senderName} needs help on ${BOT_LABELS[botId] ?? botId}. Reason: ${reason}`,
-        type: "escalation",
-        platform,
-        botId
-      });
-    });
+    // EscalationNotifier fetches the saved row and raises the one pop-up for it.
+    es.addEventListener("new-escalation", () => setEscalationSignal((n) => n + 1));
 
     // ── follow-up sent ────────────────────────────────────────────────────
     es.addEventListener("followup-sent", (e: MessageEvent) => {
@@ -449,6 +425,7 @@ export function SSEProvider({ children }: { children: React.ReactNode }) {
       refreshCronStatus,
       escalations,
       setEscalations,
+      escalationSignal,
       notifications,
       addNotification,
       clearNotifications,
@@ -457,7 +434,7 @@ export function SSEProvider({ children }: { children: React.ReactNode }) {
       sessionRenewedAt,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sessionAlerts, cronStatuses, isConnected, escalations, notifications, lastRenewedBot, sessionRenewedAt],
+    [sessionAlerts, cronStatuses, isConnected, escalations, escalationSignal, notifications, lastRenewedBot, sessionRenewedAt],
   );
 
   return (
