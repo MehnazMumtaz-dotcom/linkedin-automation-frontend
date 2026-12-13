@@ -15,7 +15,7 @@ interface StorageStatus {
   };
 }
 
-const BROWSER_ITEMS_FALLBACK = ["Scraper results", "Latest Ceevee report", "Scraper → Ceevee hand-off"];
+const BROWSER_ITEMS_FALLBACK = ["Latest Ceevee report", "Scraper → Ceevee hand-off"];
 
 function dbBadge(db?: StorageStatus["database"]): { label: string; color: string } {
   if (!db) return { label: "Checking…", color: "rgba(255,255,255,0.4)" };
@@ -151,7 +151,7 @@ export function StorageInfo() {
               <span className="ml-auto text-[9.5px] font-bold" style={{ color: badge.color }}>● {badge.label}</span>
             </div>
             <ul className="ml-5 list-disc space-y-0.5 text-[10px] text-white/50">
-              {(status?.database.items ?? ["LinkedIn session", "Cindy inbox, KB, escalations, follow-ups", "Cara personas"]).map((item) => (
+              {(status?.database.items ?? ["LinkedIn session", "Scraper results", "Cindy inbox, KB, escalations, follow-ups", "Cara personas"]).map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>

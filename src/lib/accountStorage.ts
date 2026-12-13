@@ -22,6 +22,16 @@ export function readAccountScoped<T>(key: string, owner: string): T | null {
   }
 }
 
+/** The account whose data this browser saved last under the key ("" if none). */
+export function storedOwner(key: string): string {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || "null");
+    return typeof parsed?.owner === "string" ? parsed.owner : "";
+  } catch {
+    return "";
+  }
+}
+
 export function writeAccountScoped<T>(key: string, owner: string, data: T): void {
   try {
     localStorage.setItem(key, JSON.stringify({ owner, data } satisfies Stored<T>));

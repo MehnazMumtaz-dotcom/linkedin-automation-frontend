@@ -1,7 +1,7 @@
 "use client";
 
 import { useConnectedAccount } from "@/lib/connectedAccount";
-import { readAccountScoped, writeAccountScoped } from "@/lib/accountStorage";
+import { readAccountScoped, storedOwner, writeAccountScoped } from "@/lib/accountStorage";
 import { checkAuth as checkBackendAuth } from "@/lib/authCheck";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { parseProfileUrls } from "@/lib/linkedinUrls";
@@ -53,7 +53,16 @@ interface ScrapeResultItem {
   posts: Post[];
   /** Missing on results saved before post links were fixed; those links are unreliable. */
   postsStatus?: PostsStatus;
+  scrapedAt: string;
+  /** True once the database has it. */
+  saved?: boolean;
 }
+
+const DB_PROBLEMS: Record<string, string> = {
+  "table-missing": "Posts are saved only in this browser for now. Run supabase/migrations/20261213010000_scraper_results.sql in the Supabase SQL editor, then reload this page.",
+  "db-error": "Could not reach the database. Posts are kept in this browser and will be saved when the page is reloaded.",
+  "account": "The connected LinkedIn account could not be confirmed. Reload this page to save these posts.",
+};
 
 type ProfileRunState = "waiting" | "running" | "done" | "warning" | "failed";
 
@@ -85,6 +94,7 @@ import { BotSwitcher } from "@/components/BotSwitcher";
 import { SessionPill } from "@/components/SessionPill";
 import { readSSEStream } from "@/lib/sse";
 import { getPostLink, type PostsStatus } from "@/lib/postLinks";
+import { clearScrapes, isEmptyFailure, mergeScrapes, saveScrape, scrapeKey, syncScrapes } from "@/lib/scraperHistory";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -205,35 +215,67 @@ function ScraperPageInner() {
     checkAuth();
   }, [router]);
 
-  // Load state from localStorage
-  // Saved results belong to the connected LinkedIn account: restore them only
-  // for that account, and clear the screen if a different account connects.
+  // Saved results belong to the connected LinkedIn account. They live in the
+  // database (with a copy in this browser) and stay on screen until "Clear".
   const { account: connectedAccount, loading: accountLoading } = useConnectedAccount();
   const accountKey = connectedAccount?.viewerUrn ?? "";
-  const [restoredFor, setRestoredFor] = useState<string | null>(null);
-  useEffect(() => {
-    if (accountLoading || restoredFor === accountKey) return;
-    try {
-      if (restoredFor !== null) { setResults([]); setRuns([]); setProfileUrls(""); setPostsLimit(10); }
-      const state = readAccountScoped<{ profileUrls?: string; postsLimit?: number; results?: ScrapeResultItem[] }>("scraper_state", accountKey);
-      if (state) {
-        if (state.profileUrls) setProfileUrls(state.profileUrls);
-        if (state.postsLimit) setPostsLimit(state.postsLimit);
-        if (state.results) setResults(state.results);
-      }
-      setRestoredFor(accountKey);
-    } catch {
-      // ignore
-    }
-  }, [accountKey, accountLoading, restoredFor]);
+  const [owner, setOwner] = useState(""); // account whose results are on screen
+  const ownerRef = useRef("");
+  const syncedRef = useRef(""); // account already loaded from the database
+  const clearCountRef = useRef(0);
+  const [dbProblem, setDbProblem] = useState("");
 
-  // Save state to localStorage whenever changed
+  const loadSaved = useCallback(async (account: string, snapshot: ScrapeResultItem[]) => {
+    const clearsBefore = clearCountRef.current;
+    const { results: stored, problem } = await syncScrapes(account, snapshot);
+    if (ownerRef.current !== account || clearCountRef.current !== clearsBefore) return;
+    const alreadySaved = new Set(snapshot.filter((r) => r.saved).map(scrapeKey));
+    setResults((prev) => mergeScrapes(prev.filter((r) => !(r.saved && alreadySaved.has(scrapeKey(r)))), stored));
+    setDbProblem(problem);
+  }, []);
+
   useEffect(() => {
-    if (restoredFor !== accountKey) return; // not restored for this account yet
+    if (accountLoading) return;
+    // While the account is unknown (disconnected, or not identified yet), keep
+    // showing what was saved last: an empty screen must never replace it.
+    const account = accountKey || owner || storedOwner("scraper_state");
+    if (!account || owner === account) return;
+    const state = readAccountScoped<{ profileUrls?: string; postsLimit?: number; results?: ScrapeResultItem[] }>("scraper_state", account);
+    // Results saved by an earlier version have no date yet.
+    const local = (state?.results ?? []).map((r, i) => (r.scrapedAt ? r : { ...r, scrapedAt: new Date(Date.now() - i * 1000).toISOString() }));
+    // Anything scraped before the account was identified belongs to it.
+    const known = mergeScrapes(owner ? [] : results, local);
+    setResults(known);
+    if (owner) { setRuns([]); setProfileUrls(""); setPostsLimit(10); }
+    if (state?.profileUrls) setProfileUrls(state.profileUrls);
+    if (state?.postsLimit) setPostsLimit(state.postsLimit);
+    setOwner(account);
+    ownerRef.current = account;
+  }, [accountKey, accountLoading, owner, results]);
+
+  // Once the account is confirmed, load its results from the database.
+  useEffect(() => {
+    if (!accountKey || owner !== accountKey || syncedRef.current === accountKey) return;
+    syncedRef.current = accountKey;
+    void loadSaved(accountKey, results);
+  }, [accountKey, owner, results, loadSaved]);
+
+  // Keep the browser copy up to date
+  useEffect(() => {
+    if (!owner) return; // nothing is written before the saved results are loaded
     if (profileUrls || results.length > 0) {
-      writeAccountScoped("scraper_state", accountKey, { profileUrls, postsLimit, results });
+      writeAccountScoped("scraper_state", owner, { profileUrls, postsLimit, results });
     }
-  }, [profileUrls, postsLimit, results, accountKey, restoredFor]);
+  }, [profileUrls, postsLimit, results, owner]);
+
+  /** Save one scraped profile to the database. */
+  async function keepResult(item: ScrapeResultItem) {
+    const account = ownerRef.current;
+    if (!account || isEmptyFailure(item)) return; // saved once the account is known
+    const problem = await saveScrape(account, item);
+    setDbProblem(problem);
+    if (!problem) setResults((prev) => prev.map((r) => (r === item ? { ...r, saved: true } : r)));
+  }
 
   const searchParams = useSearchParams();
 
@@ -344,6 +386,7 @@ function ScraperPageInner() {
                     profile: data.profile,
                     posts: data.posts || [],
                     postsStatus: data.postsStatus,
+                    scrapedAt: new Date().toISOString(),
                   });
                 }
                 return;
@@ -395,7 +438,6 @@ function ScraperPageInner() {
   async function handleScrape(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    setResults([]);
     setRuns([]);
 
     const { valid: urls, invalid } = parsedUrls;
@@ -438,7 +480,8 @@ function ScraperPageInner() {
 
       if (result) {
         allResults.push(result);
-        setResults([...allResults]);
+        setResults((prev) => mergeScrapes([result], prev));
+        void keepResult(result);
         const status = result.postsStatus;
         updateRun(
           i,
@@ -555,14 +598,21 @@ function ScraperPageInner() {
     router.push("/");
   }
 
-  function handleClearData() {
+  async function handleClearData() {
     if (!confirmClear) {
       // First click — ask for confirmation
       setConfirmClear(true);
       setTimeout(() => setConfirmClear(false), 4000); // auto-reset after 4s
       return;
     }
-    // Second click — actually clear everything
+    // Second click — actually clear everything, including the database copy
+    setConfirmClear(false);
+    if (results.length > 0 && ownerRef.current && !(await clearScrapes(ownerRef.current))) {
+      showToast("Could not clear the saved results from the database. Please try again.", "error");
+      return;
+    }
+    clearCountRef.current++;
+    setDbProblem("");
     localStorage.removeItem("scraper_state");
     localStorage.removeItem("scraper_payload");
     setResults([]);
@@ -570,7 +620,6 @@ function ScraperPageInner() {
     setProfileUrls("");
     setPostsLimit(10);
     setError("");
-    setConfirmClear(false);
     showToast("All data cleared. Ready for a new profile.", "success");
   }
 
@@ -907,7 +956,7 @@ function ScraperPageInner() {
                   {confirmClear ? (
                     <>
                       <AlertTriangle size={14} strokeWidth={2.5} />
-                      Click again to confirm
+                      Click again to delete saved results
                     </>
                   ) : (
                     <>
@@ -930,16 +979,15 @@ function ScraperPageInner() {
                     <span className="text-sm font-bold" style={{ background: "linear-gradient(135deg, #0369a1, #0ea5e9, #38bdf8)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Next Step: Ceevee Prospect Report</span>
                   </div>
                   <p className="text-xs mb-3" style={{ color: "var(--text-muted)" }}>
-                    Turn this scraped profile and its {totalPosts} posts into a structured research report with conversation starters.
+                    Turn {formatDisplayName(results[0].profile.name)}&apos;s profile and {results[0].posts.length} posts into a structured research report with conversation starters.
                   </p>
                   <button
                     onClick={() => {
-                      if (results.length > 0) {
-                        writeAccountScoped("scraper_payload", accountKey, {
-                          profiles: results.map(r => r.profile),
-                          posts: results.flatMap(r => r.posts),
-                        });
-                      }
+                      // One prospect per report: the most recently scraped profile.
+                      writeAccountScoped("scraper_payload", accountKey, {
+                        profiles: [results[0].profile],
+                        posts: results[0].posts,
+                      });
                       router.push("/ceevee");
                     }}
                     className="group relative flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#0369a1] via-[#0ea5e9] to-[#38bdf8] px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sky-500/40 active:translate-y-0 cursor-pointer overflow-hidden"
@@ -955,6 +1003,11 @@ function ScraperPageInner() {
 
           {/* Right panel: Results */}
           <div className="space-y-6">
+            {dbProblem && results.length > 0 && (
+              <p className="text-xs text-amber-400">
+                {DB_PROBLEMS[dbProblem.startsWith("account") ? "account" : dbProblem] ?? DB_PROBLEMS["db-error"]}
+              </p>
+            )}
             {results.length === 0 && !loading ? (
               <div className="flex h-96 items-center justify-center animate-fade-in-delay-2">
                 <div className="text-center">
@@ -999,7 +1052,7 @@ function ScraperPageInner() {
             ) : (
               results.map((result, idx) => (
                 <div
-                  key={result.profile.vanityName + idx}
+                  key={scrapeKey(result)}
                   className="glass-card overflow-hidden animate-fade-in"
                 >
                   {/* Profile header */}
