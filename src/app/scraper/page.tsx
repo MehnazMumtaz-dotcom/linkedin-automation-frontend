@@ -1,6 +1,13 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useConnectedAccount } from "@/lib/connectedAccount";
+import { readAccountScoped, writeAccountScoped } from "@/lib/accountStorage";
+import { checkAuth as checkBackendAuth } from "@/lib/authCheck";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { parseProfileUrls } from "@/lib/linkedinUrls";
+
+// Keep batches small: every profile is a real LinkedIn visit on the user's session.
+const MAX_PROFILES_PER_RUN = 20;
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { 
@@ -44,12 +51,40 @@ interface Post {
 interface ScrapeResultItem {
   profile: Profile;
   posts: Post[];
+  /** Missing on results saved before post links were fixed; those links are unreliable. */
+  postsStatus?: PostsStatus;
 }
+
+type ProfileRunState = "waiting" | "running" | "done" | "warning" | "failed";
+
+interface ProfileRun {
+  url: string;
+  state: ProfileRunState;
+  message: string;
+}
+
+const RUN_STYLE: Record<ProfileRunState, { label: string; className: string }> = {
+  waiting: { label: "Waiting", className: "text-white/40" },
+  running: { label: "Scraping…", className: "text-[#00b4d8]" },
+  done: { label: "Complete", className: "text-emerald-400" },
+  warning: { label: "Finished", className: "text-amber-400" },
+  failed: { label: "Failed", className: "text-red-400" },
+};
+
+const profileSlug = (url: string) => {
+  const slug = url.replace(/\/$/, "").split("/in/")[1] || url;
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+};
 
 import { extractVanityName } from "@/lib/linkedin";
 import { BotSwitcher } from "@/components/BotSwitcher";
 import { SessionPill } from "@/components/SessionPill";
 import { readSSEStream } from "@/lib/sse";
+import { getPostLink, type PostsStatus } from "@/lib/postLinks";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -118,6 +153,16 @@ function ScraperPageInner() {
   const [elapsedSec, setElapsedSec] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const cancelledRef = useRef(false);
+  const failReasonRef = useRef("");
+  const sessionRejectedRef = useRef(false);
+  const [runs, setRuns] = useState<ProfileRun[]>([]);
+
+  const parsedUrls = useMemo(() => parseProfileUrls(profileUrls), [profileUrls]);
+  const urlListNeedsCleanup =
+    parsedUrls.invalid.length > 0 ||
+    parsedUrls.duplicates.length > 0 ||
+    profileUrls.trim() !== parsedUrls.valid.join("\n");
 
   const showToast = useCallback(
     (message: string, type: "success" | "error") => {
@@ -146,15 +191,13 @@ function ScraperPageInner() {
   useEffect(() => {
     async function checkAuth() {
       try {
-        const res = await fetch("/api/auth");
-        const data = await res.json();
-        if (!data.authenticated) {
+        // Only an explicit "not authenticated" goes to the login page.
+        const auth = await checkBackendAuth();
+        if (auth.status === "unauthenticated") {
           router.push("/");
           return;
         }
-        setUserName(data.name || "");
-      } catch {
-        router.push("/");
+        if (auth.status === "authenticated") setUserName(auth.name);
       } finally {
         setChecking(false);
       }
@@ -163,30 +206,34 @@ function ScraperPageInner() {
   }, [router]);
 
   // Load state from localStorage
+  // Saved results belong to the connected LinkedIn account: restore them only
+  // for that account, and clear the screen if a different account connects.
+  const { account: connectedAccount, loading: accountLoading } = useConnectedAccount();
+  const accountKey = connectedAccount?.viewerUrn ?? "";
+  const [restoredFor, setRestoredFor] = useState<string | null>(null);
   useEffect(() => {
+    if (accountLoading || restoredFor === accountKey) return;
     try {
-      const storedStr = localStorage.getItem("scraper_state");
-      if (storedStr) {
-        const state = JSON.parse(storedStr);
+      if (restoredFor !== null) { setResults([]); setRuns([]); setProfileUrls(""); setPostsLimit(10); }
+      const state = readAccountScoped<{ profileUrls?: string; postsLimit?: number; results?: ScrapeResultItem[] }>("scraper_state", accountKey);
+      if (state) {
         if (state.profileUrls) setProfileUrls(state.profileUrls);
         if (state.postsLimit) setPostsLimit(state.postsLimit);
         if (state.results) setResults(state.results);
       }
+      setRestoredFor(accountKey);
     } catch {
       // ignore
     }
-  }, []);
+  }, [accountKey, accountLoading, restoredFor]);
 
   // Save state to localStorage whenever changed
   useEffect(() => {
+    if (restoredFor !== accountKey) return; // not restored for this account yet
     if (profileUrls || results.length > 0) {
-      localStorage.setItem("scraper_state", JSON.stringify({
-        profileUrls,
-        postsLimit,
-        results
-      }));
+      writeAccountScoped("scraper_state", accountKey, { profileUrls, postsLimit, results });
     }
-  }, [profileUrls, postsLimit, results]);
+  }, [profileUrls, postsLimit, results, accountKey, restoredFor]);
 
   const searchParams = useSearchParams();
 
@@ -218,6 +265,7 @@ function ScraperPageInner() {
   }
 
   function handleCancel() {
+    cancelledRef.current = true;
     if (abortRef.current) {
       abortRef.current.abort();
       abortRef.current = null;
@@ -227,7 +275,15 @@ function ScraperPageInner() {
     setLiveStage("");
     setLiveDetail("");
     setLivePct(0);
+    setRuns((prev) =>
+      prev.map((r) => (r.state === "waiting" || r.state === "running" ? { ...r, state: "failed", message: "Cancelled" } : r))
+    );
     showToast("Scraping cancelled", "error");
+  }
+
+  function handleCleanUrls() {
+    setProfileUrls(parsedUrls.valid.join("\n"));
+    setError("");
   }
 
   async function scrapeWithSSE(url: string): Promise<ScrapeResultItem | null> {
@@ -238,6 +294,7 @@ function ScraperPageInner() {
       setLiveStage("init");
       setLiveDetail("Starting...");
       setLivePct(0);
+      failReasonRef.current = "";
 
       console.log(`[scraper] Starting SSE scrape for: ${url}`);
 
@@ -252,15 +309,15 @@ function ScraperPageInner() {
             const data = await res.json().catch(() => ({ error: res.statusText }));
             console.error("[scraper] SSE request failed:", res.status, data);
             if (res.status === 401) {
-              showToast("LinkedIn session expired. Please re-authenticate.", "error");
-              localStorage.removeItem("scraper_state");
-              localStorage.removeItem("scraper_payload");
-              localStorage.removeItem("ceevee_state");
-              await fetch("/api/auth", { method: "DELETE" });
-              router.push("/");
+              // Don't log out (that would expire the shared session for every bot):
+              // tell the user how to refresh it and keep their work on screen.
+              sessionRejectedRef.current = true;
+              failReasonRef.current = data.error || "LinkedIn session rejected";
+              showToast("LinkedIn rejected the saved session. Open linkedin.com in this Chrome, press \u201cReplace in DB\u201d in the extension, then try again.", "error");
               resolve(null);
               return;
             }
+            failReasonRef.current = data.error || res.statusText;
             showToast(`Error scraping ${url}: ${data.error || res.statusText}`, "error");
             resolve(null);
             return;
@@ -276,6 +333,8 @@ function ScraperPageInner() {
                 const data = evt.data;
                 if (data?.error) {
                   const msg = cleanScraperError(data.error);
+                  failReasonRef.current = msg;
+                  if (msg.startsWith("LinkedIn authentication failed")) sessionRejectedRef.current = true;
                   setError(msg);
                   showToast(msg, "error");
                   resolve(null);
@@ -284,11 +343,13 @@ function ScraperPageInner() {
                   resolve({
                     profile: data.profile,
                     posts: data.posts || [],
+                    postsStatus: data.postsStatus,
                   });
                 }
                 return;
               } else if (evt.stage === "error") {
                 const msg = cleanScraperError(evt.detail);
+                failReasonRef.current = msg;
                 setError(msg);
                 showToast(msg, "error");
                 resolve(null);
@@ -303,6 +364,11 @@ function ScraperPageInner() {
               }
             }
           } catch (readErr) {
+            if (controller.signal.aborted) {
+              // The user pressed Cancel: stopping the stream is expected, not an error.
+              resolve(null);
+              return;
+            }
             console.error("[scraper] Stream read error:", readErr);
           }
 
@@ -318,6 +384,7 @@ function ScraperPageInner() {
             resolve(null);
           } else {
             console.error("[scraper] SSE networking error:", err);
+            failReasonRef.current = "Network error";
             showToast(`Network error scraping ${url}`, "error");
             resolve(null);
           }
@@ -329,33 +396,65 @@ function ScraperPageInner() {
     e.preventDefault();
     setError("");
     setResults([]);
+    setRuns([]);
 
-    const urls = profileUrls
-      .split("\n")
-      .map((u) => u.trim())
-      .filter((u) => u && u.includes("linkedin.com/in/"));
+    const { valid: urls, invalid } = parsedUrls;
 
     if (urls.length === 0) {
       setError(
-        "Please enter at least one valid LinkedIn profile URL (e.g. https://linkedin.com/in/username)"
+        invalid.length > 0
+          ? `No valid profile link found. "${invalid[0].input}": ${invalid[0].reason}.`
+          : "Please enter at least one LinkedIn profile URL (e.g. https://www.linkedin.com/in/username)"
       );
       return;
     }
+    if (urls.length > MAX_PROFILES_PER_RUN) {
+      setError(`Too many profiles (${urls.length}). Please scrape at most ${MAX_PROFILES_PER_RUN} at a time to keep your LinkedIn account safe.`);
+      return;
+    }
+    if (invalid.length > 0) {
+      showToast(`Skipping ${invalid.length} invalid link(s) — scraping ${urls.length} valid profile(s).`, "error");
+    }
 
+    cancelledRef.current = false;
+    sessionRejectedRef.current = false;
     setLoading(true);
+    setRuns(urls.map((url) => ({ url, state: "waiting", message: "" })));
+    const updateRun = (index: number, state: ProfileRunState, message: string) =>
+      setRuns((prev) => prev.map((r, n) => (n === index ? { ...r, state, message } : r)));
     setProgress({ current: 0, total: urls.length });
     const allResults: ScrapeResultItem[] = [];
+    const failed: { url: string; reason: string }[] = [];
 
     for (let i = 0; i < urls.length; i++) {
+      if (cancelledRef.current) break;
       const url = urls[i];
       setCurrentProfile(url);
       setProgress({ current: i + 1, total: urls.length });
+      updateRun(i, "running", "");
 
       const result = await scrapeWithSSE(url);
+      if (cancelledRef.current) break;
 
       if (result) {
         allResults.push(result);
         setResults([...allResults]);
+        const status = result.postsStatus;
+        updateRun(
+          i,
+          !status || status.state === "complete" || (status.state === "fewer" && status.collected > 0) ? "done" : status.state === "failed" ? "failed" : "warning",
+          status?.message || `${result.posts.length} posts collected`
+        );
+      } else {
+        const reason = failReasonRef.current || "No data returned";
+        failed.push({ url, reason });
+        updateRun(i, "failed", reason);
+        // Only a rejected session fails every remaining profile the same way. Any other
+        // error belongs to this profile alone, so the next one still runs.
+        if (sessionRejectedRef.current) {
+          for (let n = i + 1; n < urls.length; n++) updateRun(n, "failed", "Not started: LinkedIn session rejected");
+          break;
+        }
       }
 
       // Brief delay between profiles
@@ -369,6 +468,15 @@ function ScraperPageInner() {
     setLiveStage("");
     setLiveDetail("");
     setLivePct(0);
+
+    if (cancelledRef.current) return;
+
+    if (failed.length > 0) {
+      setError(
+        `${failed.length} of ${urls.length} profile(s) failed — ` +
+          failed.map((f) => `${profileSlug(f.url)}: ${f.reason}`).join(" | ")
+      );
+    }
 
     if (allResults.length > 0) {
       showToast(
@@ -411,7 +519,7 @@ function ScraperPageInner() {
         String(post.reactionsCount || 0),
         String(post.commentsCount || 0),
         String(post.repostsCount || 0),
-        escapeCSV(post.postUrl || ""),
+        escapeCSV((r.postsStatus && getPostLink(post.postUrl)) || ""),
         escapeCSV(post.urn || ""),
         escapeCSV(scrapedAt),
       ])
@@ -458,6 +566,7 @@ function ScraperPageInner() {
     localStorage.removeItem("scraper_state");
     localStorage.removeItem("scraper_payload");
     setResults([]);
+    setRuns([]);
     setProfileUrls("");
     setPostsLimit(10);
     setError("");
@@ -577,8 +686,40 @@ function ScraperPageInner() {
                   className="mt-1.5 text-xs"
                   style={{ color: "var(--text-muted)" }}
                 >
-                  One URL per line. Supports multiple profiles.
+                  One URL per line (spaces or commas also work). Up to {MAX_PROFILES_PER_RUN} profiles.
                 </p>
+                {profileUrls.trim() && (
+                  <div id="url-validation" className="mt-2 space-y-1 text-xs">
+                    <p className={parsedUrls.valid.length > 0 ? "text-emerald-400" : "text-red-400"}>
+                      {parsedUrls.valid.length > 0 ? "✓" : "✕"} {parsedUrls.valid.length} valid profile
+                      {parsedUrls.valid.length === 1 ? "" : "s"}
+                      {parsedUrls.duplicates.length > 0 && (
+                        <span className="text-amber-400"> · {parsedUrls.duplicates.length} duplicate(s) will be skipped</span>
+                      )}
+                      {parsedUrls.valid.length > MAX_PROFILES_PER_RUN && (
+                        <span className="text-red-400"> · max {MAX_PROFILES_PER_RUN} per run</span>
+                      )}
+                    </p>
+                    {parsedUrls.invalid.slice(0, 5).map((bad, i) => (
+                      <p key={i} className="text-red-400 break-all">
+                        ✕ {bad.input} — {bad.reason}
+                      </p>
+                    ))}
+                    {parsedUrls.invalid.length > 5 && (
+                      <p className="text-red-400">…and {parsedUrls.invalid.length - 5} more invalid</p>
+                    )}
+                    {urlListNeedsCleanup && parsedUrls.valid.length > 0 && !loading && (
+                      <button
+                        type="button"
+                        id="clean-urls-btn"
+                        onClick={handleCleanUrls}
+                        className="underline text-[#00b4d8] hover:opacity-80"
+                      >
+                        Clean up list (one valid link per line)
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div>
@@ -594,13 +735,14 @@ function ScraperPageInner() {
                   className="premium-input"
                   min={1}
                   max={50}
-                  value={postsLimit}
-                  onChange={(e) =>
-                    setPostsLimit(
-                      Math.min(50, Math.max(1, parseInt(e.target.value) || 2))
-                    )
-                  }
+                  required
+                  // 0 = box is empty while typing; "required" blocks submitting it.
+                  value={postsLimit || ""}
+                  onChange={(e) => setPostsLimit(Math.min(50, Math.max(0, parseInt(e.target.value) || 0)))}
                 />
+                <p className="mt-1.5 text-xs" style={{ color: "var(--text-muted)" }}>
+                  Shows up to this many posts, or all of them if the person has fewer. Reposts are skipped.
+                </p>
               </div>
 
               {error && (
@@ -612,7 +754,7 @@ function ScraperPageInner() {
               <button
                 type="submit"
                 className="btn-primary w-full"
-                disabled={loading || !profileUrls.trim()}
+                disabled={loading || parsedUrls.valid.length === 0}
               >
                 {loading ? (
                   <>
@@ -706,6 +848,28 @@ function ScraperPageInner() {
               </div>
             )}
 
+            {/* Outcome of every submitted profile */}
+            {runs.length > 0 && (
+              <div id="profile-runs" className="glass-card p-5 animate-fade-in">
+                <h3 className="text-sm font-semibold mb-3">Profile status</h3>
+                <ul className="space-y-2">
+                  {runs.map((run) => (
+                    <li key={run.url} className="text-xs">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="truncate font-medium" title={run.url}>{profileSlug(run.url)}</span>
+                        <span className={`shrink-0 font-semibold ${RUN_STYLE[run.state].className}`}>
+                          {RUN_STYLE[run.state].label}
+                        </span>
+                      </div>
+                      {run.message && (
+                        <p className="mt-0.5" style={{ color: "var(--text-muted)" }}>{run.message}</p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {/* Download CSV + Ceevee CTA */}
             {results.length > 0 && !loading && (
               <div className="glass-card p-5 animate-fade-in">
@@ -771,10 +935,10 @@ function ScraperPageInner() {
                   <button
                     onClick={() => {
                       if (results.length > 0) {
-                        localStorage.setItem("scraper_payload", JSON.stringify({
+                        writeAccountScoped("scraper_payload", accountKey, {
                           profiles: results.map(r => r.profile),
                           posts: results.flatMap(r => r.posts),
-                        }));
+                        });
                       }
                       router.push("/ceevee");
                     }}
@@ -874,9 +1038,21 @@ function ScraperPageInner() {
                         )}
                       </div>
                       <div className="badge badge-info">
-                        {result.posts.length} posts
+                        {result.posts.length}
+                        {result.postsStatus?.state === "partial" ? ` of ${result.postsStatus.requested}` : ""}
+                        {result.postsStatus?.state === "fewer" && result.posts.length > 0 ? " total" : ""} posts
                       </div>
                     </div>
+                    {result.postsStatus && result.postsStatus.state !== "complete" && (
+                      <p className={`mt-3 text-xs ${result.postsStatus.state === "failed" ? "text-red-400" : result.postsStatus.state === "fewer" ? "text-emerald-400" : "text-amber-400"}`}>
+                        {result.postsStatus.message}
+                      </p>
+                    )}
+                    {!result.postsStatus && result.posts.length > 0 && (
+                      <p className="mt-3 text-xs text-amber-400">
+                        These posts were scraped by the old scraper code, so their links may be wrong. Restart the Python backend (port 8000), then scrape this profile again.
+                      </p>
+                    )}
                   </div>
 
                   {/* Posts table */}
@@ -901,7 +1077,9 @@ function ScraperPageInner() {
                               className="text-center py-8"
                               style={{ color: "var(--text-muted)" }}
                             >
-                              No posts found for this profile
+                              {result.postsStatus?.state === "failed"
+                                ? "Posts could not be loaded for this profile"
+                                : "No posts found for this profile"}
                             </td>
                           </tr>
                         ) : (
@@ -937,9 +1115,9 @@ function ScraperPageInner() {
                                 {post.repostsCount || 0}
                               </td>
                               <td className="whitespace-nowrap">
-                                {post.postUrl ? (
+                                {result.postsStatus && getPostLink(post.postUrl) ? (
                                   <a
-                                    href={post.postUrl}
+                                    href={getPostLink(post.postUrl)!}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="text-[#00a0dc] hover:underline text-xs"
@@ -947,7 +1125,17 @@ function ScraperPageInner() {
                                     View →
                                   </a>
                                 ) : (
-                                  "—"
+                                  <span
+                                    className="text-xs"
+                                    style={{ color: "var(--text-muted)" }}
+                                    title={
+                                      result.postsStatus
+                                        ? "LinkedIn did not provide a link for this post"
+                                        : "Restart the Python backend, then scrape this profile again"
+                                    }
+                                  >
+                                    Link unavailable
+                                  </span>
                                 )}
                               </td>
                             </tr>

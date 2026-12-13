@@ -1,5 +1,6 @@
 "use client";
 
+import { checkAuth } from "@/lib/authCheck";
 import { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -34,6 +35,7 @@ import {
 import { BotSwitcher } from "@/components/BotSwitcher";
 import { SessionPill } from "@/components/SessionPill";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { normalizeProfileUrl } from "@/lib/linkedinUrls";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -125,6 +127,32 @@ const PERSONA_GRADIENT = "linear-gradient(135deg, #1e293b, #334155, #0f172a)";
 
 type TabId = "personas" | "staging" | "script-lab";
 
+// Rows come straight from the DB (snake_case) — read both spellings.
+function personaUrl(p: Persona): string {
+  return (p as unknown as { profile_url?: string }).profile_url || p.profileUrl || "";
+}
+
+// Older personas were saved with LinkedIn's nav text ("0 notifications") as the headline.
+function cleanHeadline(h?: string): string {
+  return h && !/^\s*\d+\s+notifications?\s*$/i.test(h) ? h : "";
+}
+
+function isThinPersona(p: Persona): boolean {
+  const a = p.analysis || {};
+  const filled = [
+    a.buyerProfile?.decisionFactors, a.buyerProfile?.likelyObjections,
+    a.professionalInsights?.areasOfExpertise, a.professionalInsights?.challenges,
+  ].filter((x) => Array.isArray(x) && x.length > 0).length;
+  return !cleanHeadline(p.headline) || filled < 2;
+}
+
+function formatSessionTime(iso?: string): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
 export default function CaraPage() {
   return (
     <Suspense fallback={<div className="flex min-h-screen items-center justify-center"><div className="bg-mesh" /><div className="spinner-lg spinner" /></div>}>
@@ -147,21 +175,23 @@ function CaraInner() {
 
   // Sync activeTab with URL 'tab' param
   useEffect(() => {
-    const tabParam = searchParams.get("tab") as TabId;
-    if (tabParam && tabParam !== activeTab) {
+    const tabParam = searchParams.get("tab") as TabId | null;
+    if (tabParam && ["personas", "staging", "script-lab"].includes(tabParam)) {
       setActiveTab(tabParam);
     }
-  }, [searchParams, activeTab]);
+  }, [searchParams]);
 
-  const handleTabChange = (tabId: TabId) => {
+  const handleTabChange = useCallback((tabId: TabId) => {
     setActiveTab(tabId);
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(window.location.search);
     params.set("tab", tabId);
     window.history.replaceState(null, "", `?${params.toString()}`);
-  };
+  }, []);
 
   // Personas state
   const [personas, setPersonas] = useState<Persona[]>([]);
+  // Why the list is empty when it is account-related ("account-unknown" | "migration-missing").
+  const [personaScope, setPersonaScope] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedPersona, setSelectedPersona] = useState<Persona | null>(null);
@@ -174,6 +204,8 @@ function CaraInner() {
   const [postsLimit, setPostsLimit] = useState(10);
   const [analyzing, setAnalyzing] = useState(false);
   const [analyzeStep, setAnalyzeStep] = useState(0);
+  // Shown inside the Add Persona form; a toast alone is easy to miss behind it.
+  const [analyzeError, setAnalyzeError] = useState("");
 
   // Hand-off from Ceevee: /cara?profileUrl=... pre-fills the Add Persona form
   useEffect(() => {
@@ -205,18 +237,16 @@ function CaraInner() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
-    fetch("/api/auth")
-      .then((r) => r.json())
-      .then((d) => {
-        if (!d.authenticated) {
-          router.push("/");
-        } else {
-          setIsAuthenticated(true);
-          setChecking(false);
-        }
-      })
-      // Stay in the "checking" state while redirecting so data effects don't fire.
-      .catch(() => router.push("/"));
+    // Only an explicit "not authenticated" goes to the login page; a backend
+    // blip (restart, tab waking up) keeps the user here.
+    void checkAuth().then((auth) => {
+      if (auth.status === "unauthenticated") {
+        router.push("/"); // stay in "checking" while redirecting so data effects don't fire
+        return;
+      }
+      setIsAuthenticated(true);
+      setChecking(false);
+    });
   }, [router]);
 
 
@@ -227,7 +257,10 @@ function CaraInner() {
     try {
       const res = await fetch("/api/cara/personas");
       const data = await res.json();
-      if (data.success) setPersonas(data.personas || []);
+      if (data.success) {
+        setPersonas(data.personas || []);
+        setPersonaScope(typeof data.scope === "string" ? data.scope : null);
+      }
     } catch {
       /* silent */
     } finally {
@@ -250,13 +283,26 @@ function CaraInner() {
     "Saving persona to database...",
   ];
 
-  async function analyzeProfile() {
-    if (!newProfileUrl.trim() || !newProfileUrl.includes("linkedin.com/in/")) {
-      showToast("Please enter a valid LinkedIn profile URL", "error");
+  const [reanalyzingId, setReanalyzingId] = useState<string | null>(null);
+
+  async function analyzeProfile(opts?: { url?: string; force?: boolean }) {
+    const raw = (opts?.url ?? newProfileUrl).trim();
+    const normalized = normalizeProfileUrl(raw);
+    if ("error" in normalized) {
+      showToast(`${normalized.error}. Example: https://www.linkedin.com/in/username`, "error");
       return;
+    }
+    if (opts?.force) {
+      setShowAddModal(true);
+      setNewProfileUrl(normalized.url);
     }
     setAnalyzing(true);
     setAnalyzeStep(0);
+    setAnalyzeError("");
+    const fail = (message: string) => {
+      setAnalyzeError(message);
+      showToast(message, "error");
+    };
     const stepMessages = [
       "Connecting to LinkedIn...",
       "Scraping profile data...",
@@ -269,12 +315,12 @@ function CaraInner() {
       const response = await fetch("/api/cara/analyze?stream=true", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ profileUrl: newProfileUrl.trim(), postsLimit }),
+        body: JSON.stringify({ profileUrl: normalized.url, postsLimit, force: Boolean(opts?.force) }),
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Analysis failed");
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || `Analysis failed (${response.status})`);
       }
 
       const reader = response.body?.getReader();
@@ -302,7 +348,11 @@ function CaraInner() {
               else if (chunk.stage === "save") setAnalyzeStep(5);
               
               if (chunk.stage === "done") {
-                showToast(`Persona created for ${chunk.data?.persona?.name || "prospect"}!`, "success");
+                if (chunk.data?.isExisting) {
+                  showToast(`${chunk.data?.persona?.name || "This profile"} already has a persona — opened it. Use "Re-analyze" to refresh it.`, "success");
+                } else {
+                  showToast(`Persona ${opts?.force ? "updated" : "created"} for ${chunk.data?.persona?.name || "prospect"}!`, "success");
+                }
                 setShowAddModal(false);
                 setNewProfileUrl("");
                 loadPersonas();
@@ -314,20 +364,23 @@ function CaraInner() {
               }
 
               if (chunk.stage === "error") {
-                showToast(chunk.message || "Analysis error", "error");
+                fail(chunk.message || "Analysis error");
                 setAnalyzing(false);
                 return;
               }
             } catch (e) {
-              console.error("Error parsing stream chunk", e);
+              if (!(e instanceof SyntaxError)) throw e;
             }
           }
         }
       }
+      // Every successful or failed run returns above; getting here means the connection dropped.
+      fail("The connection ended before the persona was ready. Please try again.");
     } catch (err: any) {
-      showToast(err.message || "Network error during analysis", "error");
+      fail(err.message || "Network error during analysis");
     } finally {
       setAnalyzing(false);
+      setReanalyzingId(null);
     }
   }
 
@@ -361,7 +414,7 @@ function CaraInner() {
       setSimSessionId(
         `session_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       );
-      setActiveTab("staging");
+      handleTabChange("staging");
       loadSimSessions(persona.id || persona._id || "");
     } else {
       setSimSessionId(null);
@@ -401,6 +454,7 @@ function CaraInner() {
       content: simInput,
       timestamp: new Date().toISOString(),
     };
+    const previous = simMessages;
     const newMessages = [...simMessages, userMsg];
     setSimMessages(newMessages);
     setSimInput("");
@@ -417,14 +471,15 @@ function CaraInner() {
           personaId: selectedPersona.id || selectedPersona._id,
           message: userMsg.content,
           sessionId: simSessionId,
-          conversationHistory: newMessages.map((m) => ({
+          conversationHistory: previous.map((m) => ({
             role: m.role,
             content: m.content,
           })),
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({ error: `Server error (${res.status})` }));
       if (data.success) {
+        if (data.sessionId) setSimSessionId(data.sessionId);
         const personaMsg: SimMessage = {
           role: "persona",
           content: data.response,
@@ -438,10 +493,14 @@ function CaraInner() {
           100,
         );
       } else {
+        setSimMessages(previous);
+        setSimInput(userMsg.content);
         showToast(data.error || "Simulation failed", "error");
       }
     } catch {
-      showToast("Network error", "error");
+      setSimMessages(previous);
+      setSimInput(userMsg.content);
+      showToast("Network error — message not sent, please try again", "error");
     } finally {
       setSimSending(false);
     }
@@ -479,7 +538,7 @@ function CaraInner() {
       {/* Toast */}
       {toast && (
         <div
-          className="fixed bottom-6 right-6 z-50 animate-fade-in flex items-center gap-3 px-5 py-3 rounded-xl border text-sm font-semibold shadow-2xl"
+          className="fixed bottom-6 right-6 z-[100] animate-fade-in flex items-center gap-3 px-5 py-3 rounded-xl border text-sm font-semibold shadow-2xl"
           style={{
             background:
               toast.type === "success"
@@ -672,7 +731,7 @@ function CaraInner() {
                             {p.name}
                           </h3>
                           <p className="text-xs text-gray-500 line-clamp-1 mt-0.5">
-                            {p.headline}
+                            {cleanHeadline(p.headline)}
                           </p>
                         </div>
                       </div>
@@ -765,11 +824,14 @@ function CaraInner() {
                   <Users size={36} className="text-[#f43f5e]" />
                 </div>
                 <p className="text-gray-300 text-base font-semibold mb-1">
-                  No personas yet
+                  {personaScope === "account-unknown" ? "Identifying your LinkedIn account…" : personaScope === "migration-missing" ? "Database update needed" : "No personas yet"}
                 </p>
-                <p className="text-gray-500 text-sm">
-                  Click &quot;Add Persona&quot; to analyze a LinkedIn profile
-                  and create your first client avatar.
+                <p className="text-gray-500 text-sm max-w-md mx-auto">
+                  {personaScope === "account-unknown"
+                    ? "Personas are private to each LinkedIn account. Open Cindy\u2019s inbox once (or reload the LinkedIn Session Manager extension) so the dashboard knows which account is connected."
+                    : personaScope === "migration-missing"
+                      ? "Per-account data needs a one-time database update (supabase/migrations/20261211000000_account_scope.sql)."
+                      : <>Click &quot;Add Persona&quot; to analyze a LinkedIn profile and create your first client avatar. Personas are private to the connected LinkedIn account.</>}
                 </p>
                 </div>
               )}
@@ -782,6 +844,11 @@ function CaraInner() {
             persona={selectedPersona}
             onBack={() => setShowDetail(false)}
             onSimulate={() => startSimulation(selectedPersona)}
+            onReanalyze={() => {
+              setReanalyzingId(selectedPersona.id || selectedPersona._id || "");
+              analyzeProfile({ url: personaUrl(selectedPersona), force: true });
+            }}
+            reanalyzing={analyzing && !!reanalyzingId}
             copy={copy}
           />
         )}
@@ -796,6 +863,7 @@ function CaraInner() {
             simInput={simInput}
             simSending={simSending}
             simSessions={simSessions}
+            activeSessionId={simSessionId}
             chatEndRef={chatEndRef}
             onSelectPersona={startSimulation}
             setSimInput={setSimInput}
@@ -867,7 +935,7 @@ function CaraInner() {
                     </div>
                   </div>
                   <button
-                    onClick={() => setShowAddModal(false)}
+                    onClick={() => { setShowAddModal(false); setAnalyzeError(""); }}
                     className="text-gray-500 hover:text-white transition-all cursor-pointer"
                   >
                     <X size={20} />
@@ -880,7 +948,7 @@ function CaraInner() {
                   <input
                     type="url"
                     value={newProfileUrl}
-                    onChange={(e) => setNewProfileUrl(e.target.value)}
+                    onChange={(e) => { setNewProfileUrl(e.target.value); setAnalyzeError(""); }}
                     placeholder="https://linkedin.com/in/username"
                     className="w-full rounded-xl px-4 py-3 text-sm outline-none border transition-all focus:border-[#f43f5e]"
                     style={{
@@ -913,8 +981,13 @@ function CaraInner() {
                     More posts = deeper analysis, but takes longer
                   </p>
                 </div>
+                {analyzeError && (
+                  <p id="persona-error" role="alert" className="mb-4 rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+                    {analyzeError}
+                  </p>
+                )}
                 <button
-                  onClick={analyzeProfile}
+                  onClick={() => analyzeProfile()}
                   disabled={!newProfileUrl.trim()}
                   className="w-full py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50"
                   style={{
@@ -1005,13 +1078,18 @@ function PersonaDetailView({
   persona,
   onBack,
   onSimulate,
+  onReanalyze,
+  reanalyzing,
   copy,
 }: {
   persona: Persona;
   onBack: () => void;
   onSimulate: () => void;
+  onReanalyze: () => void;
+  reanalyzing: boolean;
   copy: (t: string) => void;
 }) {
+  const thin = isThinPersona(persona);
   const a = persona.analysis || {};
   const cs = a.communicationStyle;
   const pp = a.personalityProfile || {};
@@ -1037,7 +1115,7 @@ function PersonaDetailView({
           borderColor: "rgba(255,255,255,0.08)",
         }}
       >
-        <div className="flex items-start justify-between">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-4">
             <div
               className="w-14 h-14 rounded-xl flex items-center justify-center font-bold text-xl text-white shadow-2xl"
@@ -1050,16 +1128,27 @@ function PersonaDetailView({
             </div>
             <div>
               <h2 className="text-xl font-bold text-white">{persona.name}</h2>
-              <p className="text-sm text-gray-400">{persona.headline}</p>
+              <p className="text-sm text-gray-400">{cleanHeadline(persona.headline)}</p>
               <p className="text-xs text-gray-600 mt-1">{persona.location}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {bp.buyerType && <BuyerTypeBadge type={bp.buyerType} size="lg" />}
             {bp.warmthLevel !== undefined && (
               <WarmthBadge level={bp.warmthLevel} size="lg" />
             )}
             <button
+              type="button"
+              onClick={onReanalyze}
+              disabled={reanalyzing}
+              title="Scrape the profile again and rebuild this persona"
+              className="px-3 py-2 rounded-lg text-sm font-semibold cursor-pointer transition-all flex items-center gap-2 border border-white/10 bg-white/5 text-gray-300 hover:bg-white/10 disabled:opacity-50"
+            >
+              <RefreshCw size={14} className={reanalyzing ? "animate-spin" : ""} />
+              Re-analyze
+            </button>
+            <button
+              type="button"
               onClick={onSimulate}
               className="px-4 py-2 rounded-lg text-sm font-bold cursor-pointer transition-all flex items-center gap-2"
               style={{ background: CARA_GRADIENT, color: "white" }}
@@ -1069,6 +1158,18 @@ function PersonaDetailView({
             </button>
           </div>
         </div>
+        {thin && (
+          <div
+            className="mt-4 flex items-start gap-3 rounded-xl border px-4 py-3 text-xs"
+            style={{ background: "rgba(245,158,11,0.08)", borderColor: "rgba(245,158,11,0.25)", color: "#fbbf24" }}
+          >
+            <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              This persona was built from incomplete profile data, so some sections are empty.
+              Click <b>Re-analyze</b> to scrape the profile again and rebuild it.
+            </p>
+          </div>
+        )}
         {a.executiveSummary && (
           <p className="text-sm text-gray-300 mt-4 leading-relaxed">
             {a.executiveSummary}
@@ -1504,6 +1605,7 @@ function StagingTab({
   simInput,
   simSending,
   simSessions,
+  activeSessionId,
   chatEndRef,
   onSelectPersona,
   setSimInput,
@@ -1517,6 +1619,7 @@ function StagingTab({
   simInput: string;
   simSending: boolean;
   simSessions: SimSession[];
+  activeSessionId: string | null;
   chatEndRef: React.RefObject<HTMLDivElement | null>;
   onSelectPersona: (p: Persona) => void;
   setSimInput: (v: string) => void;
@@ -1572,7 +1675,7 @@ function StagingTab({
                 <div>
                   <h3 className="font-bold text-gray-100 text-sm">{p.name}</h3>
                   <p className="text-xs text-gray-500 line-clamp-1">
-                    {p.headline}
+                    {cleanHeadline(p.headline)}
                   </p>
                 </div>
               </div>
@@ -1639,7 +1742,7 @@ function StagingTab({
                   {selectedPersona.name}
                 </h4>
                 <p className="text-xs text-gray-500 line-clamp-2">
-                  {selectedPersona.headline}
+                  {cleanHeadline(selectedPersona.headline)}
                 </p>
               </div>
             </div>
@@ -1701,20 +1804,26 @@ function StagingTab({
               <p className="text-xs text-gray-600 italic">No past sessions</p>
             ) : (
               <div className="space-y-2 max-h-[200px] overflow-y-auto">
-                {simSessions.map((s) => (
-                  <button
-                    key={s.id || s._id || ""}
-                    onClick={() => onLoadSession(s)}
-                    className="w-full text-left p-2 rounded-lg border transition-all cursor-pointer text-xs border-white/5 bg-white/2 hover:border-[#f43f5e]/30"
-                  >
-                    <p className="font-semibold text-gray-300">
-                      {s.messages?.length || 0} messages
-                    </p>
-                    <p className="text-gray-600 text-[10px]">
-                      {new Date(s.lastActivity).toLocaleDateString()}
-                    </p>
-                  </button>
-                ))}
+                {simSessions.map((s) => {
+                  const active = s.sessionId === activeSessionId;
+                  const firstUser = s.messages?.find((m) => m.role === "user")?.content || "";
+                  return (
+                    <button
+                      type="button"
+                      key={s.id || s._id || s.sessionId}
+                      onClick={() => onLoadSession(s)}
+                      className={`w-full text-left p-2.5 rounded-lg border transition-all cursor-pointer text-xs ${active ? "border-[#f43f5e]/40 bg-[#f43f5e]/10" : "border-white/5 bg-white/[0.02] hover:border-[#f43f5e]/30"}`}
+                    >
+                      <p className="font-semibold text-gray-300 line-clamp-1">
+                        {firstUser || "Conversation"}
+                      </p>
+                      <p className="text-gray-600 text-[10px] mt-0.5">
+                        {s.messages?.length || 0} messages
+                        {formatSessionTime(s.lastActivity) && ` · ${formatSessionTime(s.lastActivity)}`}
+                      </p>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -1985,7 +2094,7 @@ function ScriptLabTab({
                 <div>
                   <h3 className="font-bold text-gray-100 text-sm">{p.name}</h3>
                   <p className="text-xs text-gray-500 line-clamp-1">
-                    {p.headline}
+                    {cleanHeadline(p.headline)}
                   </p>
                 </div>
               </div>

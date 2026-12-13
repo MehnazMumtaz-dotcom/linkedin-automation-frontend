@@ -207,6 +207,53 @@ export function SSEProvider({ children }: { children: React.ReactNode }) {
     } catch { /* ignore */ }
   }, []);
 
+  // ── Session alerts: the server is the only source of truth ──────────────────
+  // A dropped/re-opened SSE stream (Chrome freezes background tabs), a backend
+  // restart or a stray event must never leave "Session Expired" on screen while
+  // the saved session is fine — so every alert is confirmed against
+  // /api/session-alert/state, and a failed check means "unknown", not "expired".
+  const applyServerAlerts = useCallback((alerts: SessionAlert[]) => {
+    const live = new Set(alerts.map((a) => a.botId));
+    for (const id of [...notifiedBots.current]) if (!live.has(id)) notifiedBots.current.delete(id);
+    setSessionAlerts((prev) => {
+      const same = prev.length === alerts.length && prev.every((p) => live.has(p.botId));
+      return same ? prev : alerts;
+    });
+    updateBadge(alerts.length);
+    for (const alert of alerts) {
+      if (notifiedBots.current.has(alert.botId)) continue;
+      notifiedBots.current.add(alert.botId);
+      fireNotification(
+        `Session Expired — ${alert.platform}`,
+        `${BOT_LABELS[alert.botId] ?? alert.botId} session has expired. Click to re-authenticate.`,
+        `session_${alert.botId}`,
+        true
+      );
+      addNotification({
+        title: `Session Expired — ${alert.platform}`,
+        body: `${BOT_LABELS[alert.botId] ?? alert.botId} session has expired. Action required.`,
+        type: "session",
+        platform: alert.platform,
+        botId: alert.botId,
+      });
+    }
+  }, [addNotification, fireNotification, updateBadge]);
+
+  const lastSyncRef = useRef(0);
+  const syncSessionState = useCallback(async (force = false): Promise<boolean> => {
+    if (!force && Date.now() - lastSyncRef.current < 5_000) return false;
+    lastSyncRef.current = Date.now();
+    try {
+      const res = await fetch(`${EXPRESS_URL}/api/session-alert/state`, { cache: "no-store" });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success || !Array.isArray(data.alerts)) return false;
+      applyServerAlerts(data.alerts as SessionAlert[]);
+      return true;
+    } catch {
+      return false; // backend unreachable — keep what we had
+    }
+  }, [applyServerAlerts]);
+
   // ── SSE connect / reconnect ────────────────────────────────────────────────
   const connect = useCallback(() => {
     if (typeof window === "undefined") return;
@@ -227,65 +274,20 @@ export function SSEProvider({ children }: { children: React.ReactNode }) {
     es.addEventListener("connected", (e: MessageEvent) => {
       const data = JSON.parse(e.data) as {
         sessionAlerts: SessionAlert[];
+        sessionUnknown?: boolean;
         cronStatuses: CronStatuses;
       };
-      const alerts = data.sessionAlerts ?? [];
-      setSessionAlerts(alerts);
       if (data.cronStatuses) setCronStatuses(data.cronStatuses);
-      updateBadge(alerts.length);
-
-      // Fire notifications for any session alerts we haven't notified about yet
-      // (covers the case where the tab was closed when the session expired)
-      for (const alert of alerts) {
-        if (!notifiedBots.current.has(alert.botId)) {
-          notifiedBots.current.add(alert.botId);
-          fireNotification(
-            `Session Expired — ${alert.platform}`,
-            `${BOT_LABELS[alert.botId] ?? alert.botId} session has expired. Click to re-authenticate.`,
-            `session_${alert.botId}`,
-            true
-          );
-          addNotification({
-            title: `Session Expired — ${alert.platform}`,
-            body: `${BOT_LABELS[alert.botId] ?? alert.botId} session has expired. Action required.`,
-            type: "session",
-            platform: alert.platform,
-            botId: alert.botId,
-          });
-        }
-      }
+      // The snapshot is the server's answer at (re)connect time.
+      if (data.sessionUnknown) window.setTimeout(() => { void syncSessionState(true); }, 5_000);
+      else applyServerAlerts(data.sessionAlerts ?? []);
     });
 
     // ── session expired ───────────────────────────────────────────────────
-    es.addEventListener("session-expired", (e: MessageEvent) => {
-      const { botId, platform } = JSON.parse(e.data) as {
-        botId: string;
-        platform: string;
-      };
-
-      setSessionAlerts((prev) => {
-        if (prev.some((a) => a.botId === botId)) return prev;
-        const next = [...prev, { botId, platform }];
-        updateBadge(next.length);
-        return next;
-      });
-
-      if (!notifiedBots.current.has(botId)) {
-        notifiedBots.current.add(botId);
-        fireNotification(
-          `Session Expired — ${platform}`,
-          `${BOT_LABELS[botId] ?? botId} session has expired. Click to re-authenticate.`,
-          `session_${botId}`,
-          true
-        );
-        addNotification({
-          title: `Session Expired — ${platform}`,
-          body: `${BOT_LABELS[botId] ?? botId} session has expired. Action required.`,
-          type: "session",
-          platform,
-          botId
-        });
-      }
+    es.addEventListener("session-expired", () => {
+      // Confirm with the server before showing anything: the backend marks the
+      // session expired in the database first, so a real expiry passes this check.
+      window.setTimeout(() => { void syncSessionState(true); }, 1_500);
     });
 
     // ── session restored ──────────────────────────────────────────────────
@@ -376,7 +378,29 @@ export function SSEProvider({ children }: { children: React.ReactNode }) {
       }, retryMsRef.current);
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fireNotification, updateBadge, addNotification]);
+  }, [fireNotification, updateBadge, addNotification, applyServerAlerts, syncSessionState]);
+
+  // ── Back from the background / back online: re-check, reconnect if needed ──
+  useEffect(() => {
+    const recheck = () => {
+      if (document.visibilityState !== "visible") return;
+      if (!esRef.current || esRef.current.readyState === EventSource.CLOSED) {
+        if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+        retryMsRef.current = INITIAL_RETRY_MS;
+        connect(); // its snapshot carries the current alerts
+      } else {
+        void syncSessionState();
+      }
+    };
+    document.addEventListener("visibilitychange", recheck);
+    window.addEventListener("online", recheck);
+    window.addEventListener("focus", recheck);
+    return () => {
+      document.removeEventListener("visibilitychange", recheck);
+      window.removeEventListener("online", recheck);
+      window.removeEventListener("focus", recheck);
+    };
+  }, [connect, syncSessionState]);
 
   // ── Mount ──────────────────────────────────────────────────────────────────
   useEffect(() => {

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
+import { describeExtensionFailure, runCindyNow, sendWithExtension } from "@/lib/extensionBridge";
 import {
   Clock,
   RefreshCw,
@@ -202,7 +203,25 @@ function ManualSendDialog({
         }),
       });
       const data = await res.json();
-      if (data.success) {
+      if (data.success && data.requiresRelay) {
+        // Default engine: the Chrome extension sends it from your LinkedIn tab.
+        const relay = await sendWithExtension("", data.target, data.messageText);
+        if (!relay.ok) {
+          setError(describeExtensionFailure(relay, "send"));
+          return;
+        }
+        const confirm = await fetch("/api/follow-up/cron", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "manual-sent", recordId: data.recordId, followUpNumber: data.followUpNumber }),
+        });
+        if (!confirm.ok) {
+          setError("The follow-up was sent, but its record could not be updated.");
+          return;
+        }
+        setSentOk(true);
+        setTimeout(() => { onSent(); onClose(); }, 1200);
+      } else if (data.success) {
         setSentOk(true);
         setTimeout(() => { onSent(); onClose(); }, 1200);
       } else {
@@ -743,7 +762,18 @@ export function FollowUpManager({ botName, accentColor }: Props) {
         body: JSON.stringify({ action: "run-now", botName }),
       });
       const data = await res.json();
-      showToast(data.message || "Check complete.", data.success);
+      if (data.success && data.requiresRelay) {
+        // Default engine: one Cindy run in the Chrome extension (inbox + due follow-ups).
+        const run = await runCindyNow();
+        if (run.ok && run.data) {
+          const failed = run.data.followUpsFailed;
+          showToast(`${run.data.followUpsSent} follow-up(s) sent${failed ? `, ${failed} failed (see Cindy's Activity Log)` : ""}.`, !failed);
+        } else {
+          showToast(describeExtensionFailure(run, "run"), false);
+        }
+      } else {
+        showToast(data.message || data.error || "Check complete.", data.success);
+      }
       loadRecords();
     } finally { setRunningNow(false); }
   };

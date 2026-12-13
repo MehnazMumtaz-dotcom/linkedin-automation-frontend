@@ -1,7 +1,12 @@
 "use client";
 
+import { useConnectedAccount } from "@/lib/connectedAccount";
+import { readAccountScoped, writeAccountScoped } from "@/lib/accountStorage";
+import { loadHistory, saveToHistory, keepReport, syncHistory, deleteReport, mergeReports, reportId } from "@/lib/ceeveeHistory";
+import { checkAuth } from "@/lib/authCheck";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { parseProfileUrls } from "@/lib/linkedinUrls";
 import { 
   Search, 
   ShieldCheck, 
@@ -363,6 +368,9 @@ export default function CeeveePage() {
   const [loading, setLoading] = useState(false);
   const [loadingStep, setLoadingStep] = useState(0);
   const [data, setData] = useState<CeeveeResponse | null>(null);
+  const [history, setHistory] = useState<CeeveeResponse[]>([]);
+  const [confirmRemove, setConfirmRemove] = useState("");
+  const [storageProblem, setStorageProblem] = useState("");
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
@@ -377,41 +385,63 @@ export default function CeeveePage() {
 
   // Auth check
   useEffect(() => {
-    fetch("/api/auth")
-      .then((r) => r.json())
-      .then((d) => {
-        if (!d.authenticated) {
-          router.push("/");
-        } else {
-          setIsAuthenticated(true);
-          setChecking(false);
-        }
-      })
-      // Stay in the "checking" state while redirecting so data effects don't fire.
-      .catch(() => router.push("/"));
+    // Only an explicit "not authenticated" goes to the login page; a backend
+    // blip (restart, tab waking up) keeps the user here.
+    void checkAuth().then((auth) => {
+      if (auth.status === "unauthenticated") {
+        router.push("/"); // stay in "checking" while redirecting so data effects don't fire
+        return;
+      }
+      setIsAuthenticated(true);
+      setChecking(false);
+    });
   }, [router]);
 
 
 
   // Check for pre-scraped data from scraper page
+  // The saved report belongs to the connected LinkedIn account: restore it only
+  // for that account, and clear it if a different account connects.
+  const { account: connectedAccount, loading: accountLoading } = useConnectedAccount();
+  const accountKey = connectedAccount?.viewerUrn ?? "";
+  const [restoredFor, setRestoredFor] = useState<string | null>(null);
   useEffect(() => {
-    try {
-      const stateStr = localStorage.getItem("ceevee_state");
-      if (stateStr) {
-        const s = JSON.parse(stateStr);
-        if (s.data) setData(s.data);
-      }
-    } catch {
-      // ignore
+    if (accountLoading || restoredFor === accountKey) return;
+    if (restoredFor !== null) setData(null);
+    const saved = readAccountScoped<{ data?: CeeveeResponse }>("ceevee_state", accountKey);
+    if (saved?.data) setData(saved.data);
+    // A report made before history existed is added to it once.
+    if (accountKey && !localStorage.getItem(`ceevee_adopted:${accountKey}`)) {
+      if (saved?.data) saveToHistory(accountKey, saved.data);
+      localStorage.setItem(`ceevee_adopted:${accountKey}`, "1");
     }
-  }, []);
+    setHistory(loadHistory<CeeveeResponse>(accountKey));
+    setRestoredFor(accountKey);
+  }, [accountKey, accountLoading, restoredFor]);
 
   // Persist report locally so it survives navigation between suite tools
   useEffect(() => {
-    if (data) {
-      localStorage.setItem("ceevee_state", JSON.stringify({ data }));
-    }
-  }, [data]);
+    if (data && restoredFor === accountKey) writeAccountScoped("ceevee_state", accountKey, { data });
+  }, [data, accountKey, restoredFor]);
+
+  // Load the saved research history from the database
+  useEffect(() => {
+    if (restoredFor === null) return;
+    let stale = false;
+    void syncHistory<CeeveeResponse>(restoredFor).then((result) => {
+      if (stale) return;
+      setHistory(result.reports);
+      setStorageProblem(result.problem);
+    });
+    return () => { stale = true; };
+  }, [restoredFor]);
+
+  // Show a new report and save it to the history
+  function showNewReport(report: CeeveeResponse) {
+    setData(report);
+    setHistory((previous) => mergeReports([report], previous));
+    void keepReport(accountKey, report).then(setStorageProblem);
+  }
 
   const [elapsedSec, setElapsedSec] = useState(0);
   const [liveDetail, setLiveDetail] = useState("");
@@ -467,11 +497,21 @@ export default function CeeveePage() {
     setLiveDetail("");
     setLivePct(0);
 
-    const url = profileUrl.trim();
-    if (!url || !url.includes("linkedin.com/in/")) {
-      setFieldErrors({ profileUrl: "Please enter a valid LinkedIn profile URL (e.g. https://linkedin.com/in/username)" });
+    const parsed = parseProfileUrls(profileUrl);
+    if (parsed.valid.length === 0) {
+      const bad = parsed.invalid[0];
+      setFieldErrors({
+        profileUrl: bad
+          ? `${bad.reason}. Example: https://www.linkedin.com/in/username`
+          : "Please enter a LinkedIn profile URL (e.g. https://www.linkedin.com/in/username)",
+      });
       return;
     }
+    if (parsed.valid.length > 1) {
+      setFieldErrors({ profileUrl: "Ceevee analyzes one profile at a time — please enter a single profile URL." });
+      return;
+    }
+    const url = parsed.valid[0];
 
     setLoading(true);
     const controller = new AbortController();
@@ -488,12 +528,9 @@ export default function CeeveePage() {
       if (!res.ok) {
         const data = await res.json().catch(() => ({ error: res.statusText }));
         if (res.status === 401) {
-          showToast("LinkedIn session expired. Please re-authenticate.", "error");
-          localStorage.removeItem("scraper_state");
-          localStorage.removeItem("scraper_payload");
-          localStorage.removeItem("ceevee_state");
-          await fetch("/api/auth", { method: "DELETE" });
-          router.push("/");
+          // Don't log out (that would expire the shared session for every bot):
+          // tell the user how to refresh it and keep their work on screen.
+          showToast("LinkedIn rejected the saved session. Open linkedin.com in this Chrome, press \u201cReplace in DB\u201d in the extension, then try again.", "error");
           return;
         }
         setError(data.error || "Failed to start analysis");
@@ -530,26 +567,22 @@ export default function CeeveePage() {
                 const result = evt.data;
                 if (result?.error) {
                   if (result.error.includes("Not logged in") || result.error.includes("authenticate")) {
-                    showToast("LinkedIn session expired. Please re-authenticate.", "error");
-                    localStorage.removeItem("scraper_state");
-                    localStorage.removeItem("scraper_payload");
-                    localStorage.removeItem("ceevee_state");
-                    await fetch("/api/auth", { method: "DELETE" });
-                    router.push("/");
+                    // Don't log out (that would expire the shared session for every bot):
+                    // tell the user how to refresh it and keep their work on screen.
+                    showToast("LinkedIn rejected the saved session. Open linkedin.com in this Chrome, press \u201cReplace in DB\u201d in the extension, then try again.", "error");
                   } else {
                     setError(result.error);
                   }
                 } else if (result) {
-                  setData(result as CeeveeResponse);
+                  showNewReport(result as CeeveeResponse);
                   showToast("Prospect dossier generated successfully", "success");
                 }
                 return;
               } else if (evt.stage === "error") {
                 if (evt.detail?.includes("Not logged in") || evt.detail?.includes("authenticate")) {
-                  showToast("LinkedIn session expired. Please re-authenticate.", "error");
-                  localStorage.removeItem("ceevee_state");
-                  await fetch("/api/auth", { method: "DELETE" });
-                  router.push("/");
+                  // Don't log out (that would expire the shared session for every bot):
+                  // tell the user how to refresh it and keep their work on screen.
+                  showToast("LinkedIn rejected the saved session. Open linkedin.com in this Chrome, press \u201cReplace in DB\u201d in the extension, then try again.", "error");
                 } else {
                   setError(evt.detail || "Analysis error");
                 }
@@ -593,14 +626,13 @@ export default function CeeveePage() {
     setLoading(true);
 
     try {
-      const payloadStr = localStorage.getItem("scraper_payload");
-      if (!payloadStr) {
+      const payload = readAccountScoped<{ profiles?: unknown[]; posts?: unknown[] }>("scraper_payload", accountKey);
+      if (!payload) {
         setError("No scraped data found. Please scrape a profile first.");
         setLoading(false);
         return;
       }
 
-      const payload = JSON.parse(payloadStr);
       if (!payload.profiles || payload.profiles.length === 0) {
         setError("No profile data found.");
         setLoading(false);
@@ -620,19 +652,16 @@ export default function CeeveePage() {
 
       if (!res.ok) {
         if (res.status === 401) {
-          showToast("LinkedIn session expired. Please re-authenticate.", "error");
-          localStorage.removeItem("scraper_state");
-          localStorage.removeItem("scraper_payload");
-          localStorage.removeItem("ceevee_state");
-          await fetch("/api/auth", { method: "DELETE" });
-          router.push("/");
+          // Don't log out (that would expire the shared session for every bot):
+          // tell the user how to refresh it and keep their work on screen.
+          showToast("LinkedIn rejected the saved session. Open linkedin.com in this Chrome, press \u201cReplace in DB\u201d in the extension, then try again.", "error");
           return;
         }
         setError(result.error || "Failed to generate report");
         return;
       }
 
-      setData(result as CeeveeResponse);
+      showNewReport(result as CeeveeResponse);
       showToast("Prospect dossier generated successfully", "success");
     } catch {
       setError("Network error. Please try again.");
@@ -648,6 +677,29 @@ export default function CeeveePage() {
     localStorage.removeItem("ceevee_state");
   }
 
+  function handleOpenReport(saved: CeeveeResponse) {
+    setError("");
+    setActiveSection(0);
+    setData(saved);
+  }
+
+  async function handleRemoveReport(id: string) {
+    if (confirmRemove !== id) {
+      // First click asks for confirmation.
+      setConfirmRemove(id);
+      setTimeout(() => setConfirmRemove((current) => (current === id ? "" : current)), 4000);
+      return;
+    }
+    setConfirmRemove("");
+    if (!(await deleteReport(accountKey, id, storageProblem))) {
+      showToast("Could not remove it from the database. Please try again.", "error");
+      return;
+    }
+    // Otherwise a reload would restore it from the last-opened report.
+    localStorage.removeItem("ceevee_state");
+    setHistory((previous) => previous.filter((item) => reportId(item) !== id));
+  }
+
   if (checking) {
     return (
       <div style={{ display: "flex", minHeight: "100vh", alignItems: "center", justifyContent: "center" }}>
@@ -659,7 +711,7 @@ export default function CeeveePage() {
 
   const report = data?.report;
   const personalityProfile = report?.personalityProfile;
-  const hasScraperData = typeof window !== "undefined" && !!localStorage.getItem("scraper_payload");
+  const hasScraperData = typeof window !== "undefined" && restoredFor !== null && readAccountScoped("scraper_payload", accountKey) !== null;
 
   // ── Report Section Tabs ────────────────────────────────────────────────────
 
@@ -853,6 +905,53 @@ export default function CeeveePage() {
                   <FileText size={16} />
                   Analyze Previously Scraped Profile
                 </button>
+              </div>
+            )}
+
+            {/* Past reports */}
+            {history.length > 0 && (
+              <div id="ceevee-history" className="mt-10">
+                <h2 className="text-sm font-bold text-white mb-1">Previous research ({history.length})</h2>
+                <p className="text-xs mb-4" style={{ color: "#5a5e72" }}>
+                  {!storageProblem
+                    ? "Saved in your database. Click a profile to open its report."
+                    : storageProblem === "table-missing"
+                      ? "Saved in this browser only for now. Run the ceevee_reports SQL in Supabase once, then reload this page."
+                      : "The database could not be reached, so only reports saved in this browser are listed."}
+                </p>
+                <ul className="space-y-2">
+                  {history.map((item) => {
+                    const id = reportId(item);
+                    return (
+                      <li key={id} className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/30">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenReport(item)}
+                          className="flex-1 min-w-0 text-left px-4 py-3 rounded-xl hover:bg-white/5 transition-all cursor-pointer"
+                        >
+                          <span className="block text-sm font-semibold text-white truncate">
+                            {formatDisplayName(item.profile.name)}
+                          </span>
+                          {item.profile.headline && (
+                            <span className="block text-xs text-gray-400 truncate">{item.profile.headline}</span>
+                          )}
+                          <span className="block text-[11px] mt-1" style={{ color: "#5a5e72" }}>
+                            {new Date(item.meta.generatedAt).toLocaleString()} · {item.meta.postsAnalyzed} posts analyzed
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveReport(id)}
+                          aria-label={`Remove research for ${item.profile.name}`}
+                          className="shrink-0 mr-3 text-xs px-3 py-1.5 rounded-lg border border-white/10 cursor-pointer"
+                          style={{ color: confirmRemove === id ? "#f87171" : "#9ca3af" }}
+                        >
+                          {confirmRemove === id ? "Confirm?" : "Remove"}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             )}
           </div>

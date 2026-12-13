@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldCheck, ShieldAlert } from "lucide-react";
 import { useSSE } from "@/contexts/SSEContext";
+import { AccountMenu } from "@/components/AccountMenu";
 
 /**
  * Header pill showing the LinkedIn session state. It follows the live SSE
@@ -12,25 +13,43 @@ import { useSSE } from "@/contexts/SSEContext";
  * and kept saying "Session Connected" while every LinkedIn call was failing.
  */
 export function SessionPill() {
+  const { sessionAlerts } = useSSE();
+  const [expired, setExpired] = useState(false);
+  return (
+    <div className="flex items-center gap-2">
+      <SessionStatus onExpiredChange={setExpired} />
+      <AccountMenu expired={expired || sessionAlerts.some((a) => a.botId === "cindy")} />
+    </div>
+  );
+}
+
+function SessionStatus({ onExpiredChange }: { onExpiredChange: (expired: boolean) => void }) {
   const router = useRouter();
   const { sessionAlerts } = useSSE();
   const [sessionActive, setSessionActive] = useState<boolean | null>(null);
   const expired = sessionAlerts.some((a) => a.botId === "cindy") || sessionActive === false;
+  useEffect(() => { onExpiredChange(expired); }, [expired, onExpiredChange]);
 
   useEffect(() => {
     let mounted = true;
     const load = async () => {
       try {
         const res = await fetch("/api/bots", { cache: "no-store" });
-        const data = await res.json();
-        if (mounted) setSessionActive(res.ok && data?.bots?.cindy?.status === "active");
+        const data = await res.json().catch(() => null);
+        // Only a real answer from the backend changes the state. A timeout, a
+        // backend restart or a 5xx is "unknown" — keep showing the last state
+        // instead of flashing "Session Expired".
+        if (mounted && res.ok && data?.success && data.bots) setSessionActive(data.bots.cindy?.status === "active");
       } catch {
-        if (mounted) setSessionActive(null);
+        /* network blip — keep the last known state */
       }
     };
     void load();
     const timer = window.setInterval(load, 30_000);
-    return () => { mounted = false; window.clearInterval(timer); };
+    // Background tabs get their timers throttled — re-check as soon as the tab is back.
+    const onVisible = () => { if (document.visibilityState === "visible") void load(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { mounted = false; window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
   }, [sessionAlerts]);
 
   if (expired) {

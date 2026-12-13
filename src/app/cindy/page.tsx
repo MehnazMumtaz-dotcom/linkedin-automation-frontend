@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef, Suspense } from "react";
+import { checkAuth } from "@/lib/authCheck";
+import { useState, useEffect, useCallback, useRef, Suspense, Fragment } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Linkedin,
@@ -32,17 +33,20 @@ import {
   ShieldCheck,
   ShieldAlert,
   ShieldOff,
+  Stethoscope,
+  XCircle,
 } from "lucide-react";
 
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { BotSwitcher } from "@/components/BotSwitcher";
 import { SessionPill } from "@/components/SessionPill";
+import { refreshConnectedAccount, useConnectedAccount } from "@/lib/connectedAccount";
 import { useSSE } from "@/contexts/SSEContext";
 import { KnowledgeBasePanel } from "@/components/KnowledgeBasePanel";
 import { EscalationPanel } from "@/components/EscalationPanel";
 import { FollowUpManager } from "@/components/FollowUpManager";
 import { CronSettingsManager } from "@/components/CronSettingsManager";
-import { getInboxFromExtension, sendWithExtension } from "@/lib/extensionBridge";
+import { describeExtensionFailure, getExtensionStatus, getInboxFromExtension, runCindyNow, sendWithExtension } from "@/lib/extensionBridge";
 
 interface UnreadMessage {
   conversationUrn: string;
@@ -67,6 +71,12 @@ interface ProcessedReply {
   conversationUrn: string;
   sentAt: string;
   sent: boolean;
+}
+
+interface DiagnosticCheck {
+  label: string;
+  ok: boolean | null; // null = informational
+  detail: string;
 }
 
 const CINDY_GRADIENT = "linear-gradient(135deg, #10b981, #059669, #34d399)";
@@ -116,15 +126,39 @@ function CindyContent() {
   } | null>(null);
 
   // Inbox state
+  const { account: connectedAccount } = useConnectedAccount();
+  // Owner of the inbox actually shown — read from the inbox itself, so it is right even before the header knows the name.
+  const fetchConvHistoryRef = useRef<(() => Promise<void>) | null>(null);
+  const [inboxOwner, setInboxOwner] = useState<{ name: string; profileUrl: string; sessionMatch: boolean } | null>(null);
+  const noteInboxOwner = useCallback((viewer: unknown) => {
+    const v = viewer as { name?: unknown; profileUrl?: unknown; sessionMatch?: unknown } | null | undefined;
+    if (!v || typeof v.name !== "string" || !v.name) return;
+    setInboxOwner({ name: v.name, profileUrl: typeof v.profileUrl === "string" ? v.profileUrl : "", sessionMatch: v.sessionMatch !== false });
+    // The backend just stored it for the saved session — let the header avatar pick it up,
+    // and reload history: earlier conversations from this inbox are now assigned to this account.
+    void refreshConnectedAccount();
+    void fetchConvHistoryRef.current?.();
+  }, []);
   const [unreadMessages, setUnreadMessages] = useState<UnreadMessage[]>([]);
+  // Read on LinkedIn, but the other person spoke last — shown so nothing is missed; never auto-answered.
+  const [awaitingMessages, setAwaitingMessages] = useState<UnreadMessage[]>([]);
+  const [conversationsChecked, setConversationsChecked] = useState<number | null>(null);
   const [inboxLoading, setInboxLoading] = useState(false);
   const [inboxError, setInboxError] = useState("");
   const [replying, setReplying] = useState<Record<string, boolean>>({});
   const [viewerUrn, setViewerUrn] = useState("");
   const [extensionConnected, setExtensionConnected] = useState(false);
-  const [sessionActive, setSessionActive] = useState(false);
+  const [diagnostics, setDiagnostics] = useState<DiagnosticCheck[] | null>(null);
+  const [diagnosing, setDiagnosing] = useState(false);
+  const [runningNow, setRunningNow] = useState(false);
+  const [relayActive, setRelayActive] = useState(false);
+  const [relayLastSeen, setRelayLastSeen] = useState<string | null>(null);
+  // null = not confirmed yet (first load / backend unreachable) — not the same as expired.
+  const [sessionActive, setSessionActive] = useState<boolean | null>(null);
   const hasPendingSessionAlert = sessionAlerts.some((alert) => alert.botId === "cindy");
-  const sessionBlocked = hasPendingSessionAlert || !sessionActive;
+  const sessionBlocked = hasPendingSessionAlert || sessionActive === false;
+  // Sending stays off until the backend has confirmed an active session.
+  const sendBlocked = sessionBlocked || sessionActive !== true;
   const [processedReplies, setProcessedReplies] = useState<ProcessedReply[]>(
     []
   );
@@ -154,7 +188,8 @@ function CindyContent() {
   const showToast = useCallback(
     (message: string, type: "success" | "error") => {
       setToast({ message, type });
-      setTimeout(() => setToast(null), 4000);
+      // Error messages explain what to do, so keep them up long enough to read.
+      setTimeout(() => setToast(null), type === "error" ? 9000 : 4000);
     },
     []
   );
@@ -164,31 +199,28 @@ function CindyContent() {
   const refreshSessionStatus = useCallback(async () => {
     try {
       const res = await fetch("/api/bots", { cache: "no-store" });
-      const data = await res.json();
-      setSessionActive(res.ok && data?.bots?.cindy?.status === "active");
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success && data.bots) setSessionActive(data.bots.cindy?.status === "active");
     } catch {
-      // Fail closed: do not enable a send button until the backend confirms an
-      // active Cindy li_session.
-      setSessionActive(false);
+      // Backend unreachable: keep the last answer. Sending still needs a
+      // confirmed active session (sendBlocked), so this cannot enable a send.
     }
   }, []);
 
   // ── Auth check ──
   useEffect(() => {
-    fetch("/api/auth")
-      .then((r) => r.json())
-      .then((d) => {
-        if (!d.authenticated) {
-          router.push("/");
-        } else {
-          setIsAuthenticated(true);
-          void refreshSessionStatus();
-          setChecking(false);
-        }
-      })
-      // No .finally(setChecking(false)): when redirecting to the login page the
-      // inbox/cron effects must not fire (they produced a pointless 401 call).
-      .catch(() => router.push("/"));
+    // Only an explicit "not authenticated" goes to the login page; a backend
+    // blip (restart, tab waking up) keeps the user here. While redirecting we
+    // stay in "checking" so the inbox/cron effects don't fire a pointless 401.
+    void checkAuth().then((auth) => {
+      if (auth.status === "unauthenticated") {
+        router.push("/");
+        return;
+      }
+      setIsAuthenticated(true);
+      void refreshSessionStatus();
+      setChecking(false);
+    });
   }, [router, refreshSessionStatus]);
 
 
@@ -202,6 +234,7 @@ function CindyContent() {
     } catch { /* silent */ }
   }, []);
 
+  useEffect(() => { fetchConvHistoryRef.current = fetchConvHistory; }, [fetchConvHistory]);
   useEffect(() => {
     if (!checking) fetchConvHistory();
   }, [checking, fetchConvHistory]);
@@ -213,11 +246,9 @@ function CindyContent() {
     try {
       const relay = await getInboxFromExtension();
       if (!relay.ok) {
-        setExtensionConnected(false);
+        setExtensionConnected(relay.reason !== "extension-unavailable" && relay.reason !== "unauthorized");
         if (relay.reason === "auth") setSessionActive(false);
-        setInboxError(relay.reason === "auth"
-          ? "LinkedIn session expired — log in to LinkedIn in this browser."
-          : "Enable the LinkedIn Session Manager extension and keep LinkedIn open in this Chrome.");
+        setInboxError(describeExtensionFailure(relay, "inbox"));
         return;
       }
       if (!relay.data) {
@@ -235,6 +266,9 @@ function CindyContent() {
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
         setUnreadMessages(data.unread || []);
+        setAwaitingMessages(data.awaitingReply || []);
+        setConversationsChecked(data.summary?.conversationsReceived ?? null);
+        noteInboxOwner(data.viewer);
       } else if (res.status === 401) {
         setSessionActive(false);
         setInboxError("Your LinkedIn session has expired. Open linkedin.com, click the extension and press “Replace in DB” (or paste fresh cookies on the login page).");
@@ -246,7 +280,7 @@ function CindyContent() {
     } finally {
       setInboxLoading(false);
     }
-  }, []);
+  }, [noteInboxOwner]);
 
   useEffect(() => {
     if (!checking && activeTab === "inbox") fetchInbox();
@@ -279,7 +313,11 @@ function CindyContent() {
 
       setCronProcessedCount(data.processedCount ?? 0);
       if (data.logs) setCronLogs(data.logs);
-      
+      if (data.engine === "extension") {
+        setRelayActive(Boolean(data.relayActive));
+        setRelayLastSeen(data.relayLastSeen ?? null);
+      }
+
       if (intervalData.success) {
         setCronInterval(intervalData.intervals.cindy);
       }
@@ -337,8 +375,124 @@ function CindyContent() {
 
 
 
+  // ── Test connection: checks every link Cindy needs, in order ──
+  const runDiagnostics = async () => {
+    setDiagnosing(true);
+    const checks: DiagnosticCheck[] = [];
+    const show = () => setDiagnostics([...checks]);
+    try {
+      const status = await getExtensionStatus();
+      if (!status.ok || !status.data) {
+        checks.push({ label: "Chrome extension", ok: false, detail: describeExtensionFailure(status) });
+        return;
+      }
+      const ext = status.data;
+      checks.push({ label: "Chrome extension", ok: true, detail: `LinkedIn Session Manager v${ext.version} is installed and answering.` });
+      checks.push({
+        label: "Extension → backend",
+        ok: ext.backendReachable,
+        detail: ext.backendReachable
+          ? `Reaches the backend at ${ext.backendUrl}.`
+          : `Cannot reach ${ext.backendUrl}. Start the backend, or fix "Backend URL" in the extension's settings.`,
+      });
+      checks.push({
+        label: "LinkedIn login in this Chrome",
+        ok: ext.loggedIn,
+        detail: ext.loggedIn ? "You are logged in to LinkedIn in this Chrome." : "Not logged in. Open linkedin.com in this Chrome and log in.",
+      });
+      checks.push({
+        label: "LinkedIn tab",
+        ok: null,
+        detail: ext.linkedinTabs > 0
+          ? `${ext.linkedinTabs} LinkedIn tab(s) open — Cindy works through it.`
+          : "No LinkedIn tab open — the extension opens one in the background when needed.",
+      });
+      show();
+      if (!ext.loggedIn) return;
+
+      const inbox = await getInboxFromExtension();
+      if (!inbox.ok || !inbox.data) {
+        checks.push({ label: "Read LinkedIn inbox", ok: false, detail: describeExtensionFailure(inbox) });
+        return;
+      }
+      const preview = await fetch("/api/cindy/relay/inbox?preview=1", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(inbox.data),
+      });
+      const parsed = await preview.json().catch(() => ({}));
+      setExtensionConnected(true);
+      setViewerUrn(inbox.data.viewerUrn);
+      if (preview.ok && parsed.success) {
+        setUnreadMessages(parsed.unread || []);
+        setAwaitingMessages(parsed.awaitingReply || []);
+        setConversationsChecked(parsed.summary?.conversationsReceived ?? null);
+        noteInboxOwner(parsed.viewer);
+        setInboxError("");
+        const total = parsed.summary?.conversationsReceived ?? 0;
+        checks.push({ label: "Read LinkedIn inbox", ok: true, detail: `Read ${total} recent conversation(s); ${parsed.unread?.length ?? 0} unread need a reply.` });
+      } else {
+        checks.push({ label: "Read LinkedIn inbox", ok: false, detail: parsed.error || `Backend returned HTTP ${preview.status}.` });
+      }
+
+      await refreshSessionStatus();
+      const bots = await fetch("/api/bots", { cache: "no-store" }).then((r) => r.json()).catch(() => null);
+      const dbActive = bots?.bots?.cindy?.status === "active";
+      checks.push({
+        label: "Dashboard session",
+        ok: dbActive && !hasPendingSessionAlert,
+        detail: dbActive && !hasPendingSessionAlert
+          ? "Saved session is active — Auto-Reply buttons are enabled."
+          : "Saved session is marked expired. Click the extension on linkedin.com and press \"Replace in DB\".",
+      });
+    } finally {
+      show();
+      setDiagnosing(false);
+    }
+  };
+
+  // ── Run Cindy once right now (inbox check + replies + due follow-ups) ──
+  const runNow = async () => {
+    if (!window.confirm("Run Cindy now? She will reply to new unread messages and send any follow-ups that are due.")) return;
+    setRunningNow(true);
+    try {
+      const result = await runCindyNow();
+      if (result.ok && result.data) {
+        const r = result.data;
+        if (r.skipped === "python-engine") {
+          showToast("The Python engine is active (CINDY_ENGINE=python) — the extension does not run Cindy.", "error");
+        } else {
+          const parts = [`${r.unread ?? 0} unread`, `${r.repliesSent} repl${r.repliesSent === 1 ? "y" : "ies"} sent`];
+          if (r.followUpsSent) parts.push(`${r.followUpsSent} follow-up(s) sent`);
+          const failed = r.repliesFailed + r.followUpsFailed;
+          if (failed) parts.push(`${failed} failed (see Activity Log)`);
+          showToast(`Cindy run finished: ${parts.join(", ")}.`, failed ? "error" : "success");
+        }
+      } else {
+        showToast(describeExtensionFailure(result, "run"), "error");
+      }
+    } finally {
+      setRunningNow(false);
+      setShowCronLogs(true);
+      void fetchCronStatus();
+      if (activeTab === "inbox") void fetchInbox();
+    }
+  };
+
   // ── Reply to a specific message ──
   const replyToMessage = async (msg: UnreadMessage, sendNow: boolean) => {
+    // Check before generating, so a reply is not produced (and billed) for nothing.
+    if (sendNow && (sendBlocked || !extensionConnected || !viewerUrn)) {
+      showToast(
+        sessionBlocked
+          ? "LinkedIn session expired — log in at linkedin.com, press \"Replace in DB\" in the extension, then Refresh."
+          : sessionActive === null
+            ? "Still checking the LinkedIn session — try again in a moment."
+            : "Load the inbox through the Chrome extension first (press Refresh).",
+        "error"
+      );
+      return;
+    }
     setReplying((prev) => ({ ...prev, [msg.conversationUrn]: true }));
     try {
       const res = await fetch("/api/cindy/inbox", {
@@ -355,18 +509,10 @@ function CindyContent() {
       if (data.success) {
         let sent = false;
         if (sendNow) {
-          if (sessionBlocked || !extensionConnected || !viewerUrn) {
-            showToast("Reconnect LinkedIn: keep the Session Manager extension enabled in this Chrome.", "error");
-            return;
-          }
           const relaySend = await sendWithExtension(viewerUrn, msg.conversationUrn, data.reply);
           if (!relaySend.ok) {
-            showToast(
-              relaySend.reason === "auth"
-                ? "LinkedIn session expired — log in to LinkedIn in this browser."
-                : `LinkedIn rejected the reply request${relaySend.status ? ` (HTTP ${relaySend.status})` : ""}${relaySend.diagnostic ? ` — ${relaySend.diagnostic}` : ""}. The reply was not sent.`,
-              "error"
-            );
+            if (relaySend.reason === "auth") setSessionActive(false);
+            showToast(describeExtensionFailure(relaySend, "send"), "error");
             return;
           }
           const persisted = await fetch("/api/cindy/relay/sent", {
@@ -395,7 +541,10 @@ function CindyContent() {
           },
           ...prev,
         ]);
-        if (sent) setUnreadMessages((prev) => prev.filter((m) => m.conversationUrn !== msg.conversationUrn));
+        if (sent) {
+          setUnreadMessages((prev) => prev.filter((m) => m.conversationUrn !== msg.conversationUrn));
+          setAwaitingMessages((prev) => prev.filter((m) => m.conversationUrn !== msg.conversationUrn));
+        }
         showToast(
           sent
             ? `Reply sent to ${msg.senderName}!`
@@ -494,7 +643,7 @@ function CindyContent() {
       {/* Toast */}
       {toast && (
         <div
-          className="fixed bottom-6 right-6 z-50 animate-fade-in flex items-center gap-3 px-5 py-3 rounded-xl border text-sm font-semibold shadow-2xl"
+          className="fixed bottom-24 right-6 z-50 max-w-md animate-fade-in flex items-center gap-3 px-5 py-3 rounded-xl border text-sm font-semibold shadow-2xl"
           style={{
             background:
               toast.type === "success"
@@ -644,29 +793,95 @@ function CindyContent() {
                     Inbox
                   </span>
                 </h1>
+                {(inboxOwner?.name || connectedAccount?.name) && (
+                  <p className="text-xs font-semibold mb-1 flex flex-wrap items-center gap-x-1.5" style={{ color: "#10b981" }}>
+                    <span>Inbox of {inboxOwner?.name || connectedAccount?.name}</span>
+                    {(inboxOwner?.profileUrl || connectedAccount?.profileUrl) && (
+                      <a
+                        href={inboxOwner?.profileUrl || connectedAccount?.profileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-normal text-gray-500 hover:text-gray-300 hover:underline"
+                      >
+                        · {connectedAccount?.publicIdentifier && !inboxOwner ? `linkedin.com/in/${connectedAccount.publicIdentifier}` : "view profile"}
+                      </a>
+                    )}
+                    {inboxOwner && !inboxOwner.sessionMatch && (
+                      <span className="font-normal" style={{ color: "#fbbf24" }}>
+                        · this Chrome is logged in to a different account than the one saved for the bots
+                      </span>
+                    )}
+                  </p>
+                )}
                 <p className="text-sm" style={{ color: "#5a5e72" }}>
                   View and reply to unread LinkedIn messages in real-time.
                 </p>
               </div>
-              <button
-                onClick={fetchInbox}
-                disabled={inboxLoading}
-                id="refresh-inbox-btn"
-                className="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 font-medium transition-all border border-white/10 cursor-pointer disabled:opacity-50"
-              >
-                <RefreshCw
-                  size={14}
-                  className={inboxLoading ? "animate-spin" : ""}
-                />
-                Refresh
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={runDiagnostics}
+                  disabled={diagnosing}
+                  id="test-connection-btn"
+                  className="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 font-medium transition-all border border-white/10 cursor-pointer disabled:opacity-50"
+                  title="Check the extension, LinkedIn login and inbox access step by step"
+                >
+                  {diagnosing ? <RefreshCw size={14} className="animate-spin" /> : <Stethoscope size={14} />}
+                  Test connection
+                </button>
+                <button
+                  onClick={fetchInbox}
+                  disabled={inboxLoading}
+                  id="refresh-inbox-btn"
+                  className="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 font-medium transition-all border border-white/10 cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw
+                    size={14}
+                    className={inboxLoading ? "animate-spin" : ""}
+                  />
+                  Refresh
+                </button>
+              </div>
             </div>
 
-            {(!extensionConnected || sessionBlocked) && (
+            {diagnostics && (
+              <div id="connection-test-panel" className="mb-5 rounded-xl border border-white/10 bg-black/30 p-4">
+                <div className="mb-3 flex items-center justify-between">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-gray-200">
+                    <Stethoscope size={14} className="text-emerald-400" /> Connection test
+                  </p>
+                  <button onClick={() => setDiagnostics(null)} className="text-xs text-gray-500 hover:text-gray-300 cursor-pointer">Close</button>
+                </div>
+                <ul className="space-y-2">
+                  {diagnostics.map((check) => (
+                    <li key={check.label} className="flex items-start gap-2 text-sm">
+                      {check.ok === true ? (
+                        <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-400" />
+                      ) : check.ok === false ? (
+                        <XCircle size={16} className="mt-0.5 shrink-0 text-red-400" />
+                      ) : (
+                        <AlertCircle size={16} className="mt-0.5 shrink-0 text-gray-400" />
+                      )}
+                      <span>
+                        <span className="font-semibold text-gray-200">{check.label}: </span>
+                        <span className={check.ok === false ? "text-red-300" : "text-gray-400"}>{check.detail}</span>
+                      </span>
+                    </li>
+                  ))}
+                  {diagnosing && (
+                    <li className="flex items-center gap-2 text-sm text-gray-500">
+                      <RefreshCw size={14} className="animate-spin" /> Checking…
+                    </li>
+                  )}
+                </ul>
+                {!diagnosing && diagnostics.length > 0 && diagnostics.every((c) => c.ok !== false) && (
+                  <p className="mt-3 text-xs text-emerald-300">Everything is connected — Auto-Reply and the cron will work.</p>
+                )}
+              </div>
+            )}
+
+            {!inboxError && sessionBlocked && (
               <div className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
-                {hasPendingSessionAlert || !sessionActive
-                  ? "Reconnect LinkedIn in this Chrome before Auto-Reply can be used."
-                  : "Enable the LinkedIn Session Manager extension and keep LinkedIn open in this Chrome."}
+                The saved LinkedIn session is marked expired, so Auto-Reply is disabled. Open linkedin.com in this Chrome (log in if needed), click the extension and press &quot;Replace in DB&quot;, then press Refresh.
               </div>
             )}
 
@@ -683,7 +898,7 @@ function CindyContent() {
               </div>
             )}
 
-            {inboxLoading && unreadMessages.length === 0 && (
+            {inboxLoading && unreadMessages.length === 0 && awaitingMessages.length === 0 && (
               <div className="flex flex-col items-center justify-center py-20">
                 <RefreshCw
                   size={32}
@@ -695,7 +910,7 @@ function CindyContent() {
               </div>
             )}
 
-            {!inboxLoading && unreadMessages.length === 0 && !inboxError && (
+            {!inboxLoading && unreadMessages.length === 0 && awaitingMessages.length === 0 && !inboxError && (
               <div className="flex flex-col items-center justify-center py-20">
                 <div
                   className="w-20 h-20 rounded-2xl flex items-center justify-center mb-4"
@@ -709,17 +924,29 @@ function CindyContent() {
                 <p className="text-gray-300 text-base font-semibold mb-1">
                   All caught up!
                 </p>
-                <p className="text-gray-500 text-sm">
-                  No unread messages right now.
+                <p className="text-gray-500 text-sm text-center max-w-md">
+                  No unread messages right now
+                  {conversationsChecked !== null ? ` (checked ${conversationsChecked} recent conversations)` : ""}.
+                </p>
+                <p className="text-gray-600 text-xs text-center max-w-md mt-2 leading-relaxed">
+                  A message you open on LinkedIn (web or mobile) is marked read there. Cindy still lists it
+                  here as “Read · no reply yet” for 7 days, as long as the other person sent the last message.
                 </p>
               </div>
             )}
 
             {/* Unread Message Cards */}
             <div className="grid gap-4">
-              {unreadMessages.map((msg) => (
+              {[...unreadMessages, ...awaitingMessages].map((msg, idx) => (
+                <Fragment key={`${msg.status}-${msg.conversationUrn}`}>
+                {idx === unreadMessages.length && awaitingMessages.length > 0 && (
+                  <div className="mt-2 flex items-center gap-2 text-xs text-gray-500">
+                    <Clock size={13} className="text-amber-400" />
+                    <span className="font-semibold text-gray-400">Read on LinkedIn · no reply yet</span>
+                    <span className="text-gray-600">— opened already, so Cindy won&apos;t auto-reply; answer manually if needed.</span>
+                  </div>
+                )}
                 <div
-                  key={msg.conversationUrn}
                   className="p-5 rounded-2xl border transition-all"
                   style={{
                     background: "rgba(0,0,0,0.3)",
@@ -750,16 +977,29 @@ function CindyContent() {
                           <span className="text-[10px] text-gray-500">
                             {formatRelative(msg.deliveredAt)}
                           </span>
-                          <span
-                            className="px-1.5 py-0.5 rounded text-[9px] font-bold"
-                            style={{
-                              background: "rgba(59,130,246,0.12)",
-                              color: "#60a5fa",
-                              border: "1px solid rgba(59,130,246,0.2)",
-                            }}
-                          >
-                            UNREAD
-                          </span>
+                          {msg.status === "read" ? (
+                            <span
+                              className="px-1.5 py-0.5 rounded text-[9px] font-bold"
+                              style={{
+                                background: "rgba(245,158,11,0.1)",
+                                color: "#fbbf24",
+                                border: "1px solid rgba(245,158,11,0.2)",
+                              }}
+                            >
+                              READ · NO REPLY YET
+                            </span>
+                          ) : (
+                            <span
+                              className="px-1.5 py-0.5 rounded text-[9px] font-bold"
+                              style={{
+                                background: "rgba(59,130,246,0.12)",
+                                color: "#60a5fa",
+                                border: "1px solid rgba(59,130,246,0.2)",
+                              }}
+                            >
+                              UNREAD
+                            </span>
+                          )}
                         </div>
                         <p className="text-sm text-gray-300 leading-relaxed">
                           {msg.messageText}
@@ -788,7 +1028,7 @@ function CindyContent() {
                       </button>
                       <button
                         onClick={() => replyToMessage(msg, true)}
-                        disabled={replying[msg.conversationUrn] || sessionBlocked || !extensionConnected || !viewerUrn}
+                        disabled={replying[msg.conversationUrn] || sendBlocked || !extensionConnected || !viewerUrn}
                         id={`send-btn-${msg.conversationUrn}`}
                         className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg font-semibold border transition-all cursor-pointer disabled:opacity-50"
                         style={{
@@ -808,6 +1048,7 @@ function CindyContent() {
                     </div>
                   </div>
                 </div>
+                </Fragment>
               ))}
             </div>
 
@@ -992,8 +1233,26 @@ function CindyContent() {
                         ? `Checking for new messages every ${cronInterval} seconds.`
                         : "Start the cron to enable automatic replies."}
                     </p>
+                    <p id="relay-status" className="mt-1 flex items-center gap-1.5 text-xs" style={{ color: relayActive ? "#34d399" : "#f59e0b" }}>
+                      <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: relayActive ? "#34d399" : "#f59e0b" }} />
+                      {relayActive
+                        ? `Chrome extension connected${relayLastSeen ? ` (last seen ${formatTime(relayLastSeen)})` : ""}`
+                        : "Chrome extension not connected — the cron only runs while Chrome is open with the extension enabled."}
+                    </p>
                   </div>
                 </div>
+                <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={runNow}
+                  disabled={runningNow}
+                  id="cron-run-now-btn"
+                  className="px-4 py-3 rounded-xl font-bold text-sm transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2 border"
+                  style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.12)", color: "#d4d4d8" }}
+                  title="Check the inbox, reply to new messages and send due follow-ups once, right now"
+                >
+                  {runningNow ? <RefreshCw size={16} className="animate-spin" /> : <Zap size={16} />}
+                  {runningNow ? "Running…" : "Run now"}
+                </button>
                 <button
                   onClick={toggleCron}
                   disabled={cronLoading}
@@ -1023,6 +1282,7 @@ function CindyContent() {
                     </>
                   )}
                 </button>
+                </div>
               </div>
 
               {/* Stats Grid */}
