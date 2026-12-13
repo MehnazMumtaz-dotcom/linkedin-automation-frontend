@@ -554,7 +554,6 @@ export function FollowUpManager({ botName, accentColor }: Props) {
   const [stats, setStats] = useState<Stats>({ active: 0, repliedToday: 0, overdue: 0, paused: 0 });
   const [counts, setCounts] = useState<Record<string, number>>({ all: 0, active: 0, paused: 0, stopped: 0, completed: 0, replied: 0 });
   const [loading, setLoading] = useState(false);
-  const [refreshing, setRefreshing] = useState(false); // true during background refreshes
   const [statusFilter, setStatusFilter] = useState<"all" | FollowUpRecord["status"]>("all");
   const [deletingBulk, setDeletingBulk] = useState(false);
   const [deleteResolvedConfirmOpen, setDeleteResolvedConfirmOpen] = useState(false);
@@ -614,9 +613,8 @@ export function FollowUpManager({ botName, accentColor }: Props) {
   // ── Data loading ──────────────────────────────────────────────────────────
 
   const loadRecords = useCallback(async (background = false) => {
-    // Use full loading spinner only for initial/empty load; subtle indicator otherwise
+    // The automatic refresh is silent, so the list does not appear to reload.
     if (!background) setLoading(true);
-    else setRefreshing(true);
     try {
       const p = new URLSearchParams({ botName });
       if (statusFilter !== "all") p.set("status", statusFilter);
@@ -629,7 +627,6 @@ export function FollowUpManager({ botName, accentColor }: Props) {
       }
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   }, [botName, statusFilter]);
 
@@ -994,14 +991,14 @@ export function FollowUpManager({ botName, accentColor }: Props) {
           
           <button
             onClick={() => loadRecords()}
-            disabled={loading || refreshing}
+            disabled={loading}
             style={{
               background: "rgba(255,255,255,0.04)", border: `1px solid ${border}`,
               borderRadius: 8, padding: "7px 10px", cursor: "pointer",
               color: "rgba(255,255,255,0.4)", display: "flex", alignItems: "center",
             }}
           >
-            <RefreshCw size={12} style={{ animation: (loading || refreshing) ? "spin 1s linear infinite" : "none" }} />
+            <RefreshCw size={12} style={{ animation: loading ? "spin 1s linear infinite" : "none" }} />
           </button>
 
           {(counts.replied > 0 || counts.completed > 0 || counts.stopped > 0) && (
@@ -1084,16 +1081,6 @@ export function FollowUpManager({ botName, accentColor }: Props) {
             })}
           </div>
 
-          {/* Thin bar shown during background refreshes so existing records stay visible */}
-          {refreshing && (
-            <div style={{ height: 2, borderRadius: 2, background: "rgba(255,255,255,0.06)", overflow: "hidden" }}>
-              <div style={{
-                height: "100%", width: "40%", borderRadius: 2,
-                background: accentColor,
-                animation: "fu-slide 1.2s ease-in-out infinite",
-              }} />
-            </div>
-          )}
 
           {loading && records.length === 0 ? (
             <div style={{ textAlign: "center", padding: 40, display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
