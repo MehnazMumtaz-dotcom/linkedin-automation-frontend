@@ -56,7 +56,7 @@ interface UnreadMessage {
   senderUrn: string;
   deliveredAt: number;
   status: string;
-  parts?: Array<{ messageId: string; text: string }>;
+  parts?: Array<{ messageId: string; text: string; needsApproval?: boolean }>;
 }
 
 interface CronLogEntry {
@@ -107,7 +107,7 @@ function CindyContent() {
     msg.parts?.length ? msg.parts : [{ messageId: msg.messageId || `${msg.conversationUrn}:${msg.deliveredAt}`, text: msg.messageText }];
   // Already handed to a person: Cindy will not reply to this message.
   const isEscalated = (msg: UnreadMessage, text: string) =>
-    escalations.some(e => e.botId === "cindy" && e.senderName === msg.senderName && `\n${e.lastMessage}\n`.includes(`\n${text}\n`));
+    partsOf(msg).some(part => part.needsApproval && part.text === text) || escalations.some(e => e.botId === "cindy" && e.senderName === msg.senderName && `\n${e.lastMessage}\n`.includes(`\n${text}\n`));
   const openParts = (msg: UnreadMessage) => partsOf(msg).filter(part => !isEscalated(msg, part.text));
 
   const searchParams = useSearchParams();
