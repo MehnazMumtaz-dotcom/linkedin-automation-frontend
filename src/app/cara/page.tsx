@@ -121,9 +121,9 @@ interface SimSession {
   createdAt: string;
 }
 
-const CARA_GRADIENT = "linear-gradient(135deg, #f43f5e, #e11d48, #be123c)";
-const CARA_COLOR = "#f43f5e";
-const PERSONA_GRADIENT = "linear-gradient(135deg, #1e293b, #334155, #0f172a)";
+const CARA_GRADIENT = "linear-gradient(135deg, #bc6288, #a94f76, #934066)";
+const CARA_COLOR = "#bc6288";
+const PERSONA_GRADIENT = "linear-gradient(135deg, #8a72bf, #a08acb, #765fac)";
 
 type TabId = "personas" | "staging" | "script-lab";
 
@@ -532,7 +532,7 @@ function CaraInner() {
   ];
 
   return (
-    <div className="relative min-h-screen" style={{ background: "#080910" }}>
+    <div className="relative min-h-screen" style={{ background: "#fcf8fb" }}>
       <div className="bg-mesh" />
 
       {/* Toast */}
@@ -542,13 +542,13 @@ function CaraInner() {
           style={{
             background:
               toast.type === "success"
-                ? "rgba(0,230,118,0.1)"
-                : "rgba(239,68,68,0.1)",
-            color: toast.type === "success" ? "#00e676" : "#ef4444",
+                ? "rgba(102, 120, 184, 0.1)"
+                : "rgba(196, 72, 106, 0.1)",
+            color: toast.type === "success" ? "#6678b8" : "#c4486a",
             borderColor:
               toast.type === "success"
-                ? "rgba(0,230,118,0.2)"
-                : "rgba(239,68,68,0.2)",
+                ? "rgba(102, 120, 184, 0.2)"
+                : "rgba(196, 72, 106, 0.2)",
             backdropFilter: "blur(12px)",
           }}
         >
@@ -560,9 +560,9 @@ function CaraInner() {
       <header
         className="sticky top-0 z-50 border-b"
         style={{
-          background: "rgba(8,9,16,0.85)",
+          background: "rgba(252, 248, 251, 0.85)",
           backdropFilter: "blur(16px)",
-          borderColor: "rgba(255,255,255,0.06)",
+          borderColor: "rgba(58, 45, 77, 0.06)",
         }}
       >
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-y-3 px-4 sm:px-6 pr-16 sm:pr-20 py-3.5">
@@ -571,9 +571,9 @@ function CaraInner() {
               onClick={() => router.push("/scraper")}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer border active:scale-95 shadow-sm whitespace-nowrap"
               style={{
-                background: "rgba(0,180,216,0.1)",
-                borderColor: "rgba(0,180,216,0.2)",
-                color: "#00b4d8",
+                background: "rgba(154, 116, 192, 0.1)",
+                borderColor: "rgba(154, 116, 192, 0.2)",
+                color: "#9a74c0",
               }}
             >
               <Linkedin size={13} strokeWidth={3} />
@@ -590,11 +590,11 @@ function CaraInner() {
               <div>
                 <p
                   className="text-sm font-bold"
-                  style={{ color: "#e5e7eb", lineHeight: 1.2 }}
+                  style={{ color: "#3a2d4d", lineHeight: 1.2 }}
                 >
                   Cara
                 </p>
-                <p className="text-[11px]" style={{ color: "#4b5268" }}>
+                <p className="text-[11px]" style={{ color: "#8d80a0" }}>
                   Avatar Simulator
                 </p>
               </div>
@@ -608,7 +608,7 @@ function CaraInner() {
               style={{
                 background: CARA_GRADIENT,
                 color: "white",
-                boxShadow: "0 2px 10px rgba(244,63,94,0.3)",
+                boxShadow: "0 2px 10px rgba(188, 98, 136, 0.3)",
               }}
             >
               <Plus size={14} />
@@ -634,8 +634,8 @@ function CaraInner() {
         <div
           className="flex items-center gap-1 p-1 rounded-xl w-fit max-w-full overflow-x-auto shadow-sm"
           style={{
-            background: "rgba(255,255,255,0.03)",
-            border: "1px solid rgba(255,255,255,0.06)",
+            background: "rgba(58, 45, 77, 0.03)",
+            border: "1px solid rgba(58, 45, 77, 0.06)",
             msOverflowStyle: 'none',
             scrollbarWidth: 'none',
           }}
@@ -647,16 +647,16 @@ function CaraInner() {
               className="flex items-center gap-2.5 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 group active:scale-95 hover:bg-white/[0.04]"
               style={{
                 background:
-                  activeTab === tab.id ? "rgba(244,63,94,0.12)" : "transparent",
+                  activeTab === tab.id ? "rgba(188, 98, 136, 0.12)" : "transparent",
                 color:
-                  activeTab === tab.id ? CARA_COLOR : "rgba(255,255,255,0.5)",
+                  activeTab === tab.id ? CARA_COLOR : "rgba(58, 45, 77, 0.72)",
                 border:
                   activeTab === tab.id
-                    ? "1px solid rgba(244,63,94,0.2)"
+                    ? "1px solid rgba(188, 98, 136, 0.2)"
                     : "1px solid transparent",
               }}
             >
-              <span className={`transition-colors ${activeTab === tab.id ? "text-[#f43f5e]" : "text-gray-500 group-hover:text-gray-300"}`}>
+              <span className={`transition-colors ${activeTab === tab.id ? "text-[#bc6288]" : "text-gray-500 group-hover:text-gray-300"}`}>
                 {tab.icon}
               </span>
               {tab.label}
@@ -679,7 +679,7 @@ function CaraInner() {
                   Database
                 </span>
               </h1>
-              <p className="text-sm mt-1" style={{ color: "#5a5e72" }}>
+              <p className="text-sm mt-1" style={{ color: "#82749a" }}>
                 Analyze LinkedIn profiles independently. Each persona is saved
                 for simulation practice.
               </p>
@@ -689,11 +689,11 @@ function CaraInner() {
               placeholder="Search personas..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full sm:max-w-md rounded-xl px-4 py-3 text-sm outline-none mb-6 border transition-all focus:border-[#f43f5e]"
+              className="w-full sm:max-w-md rounded-xl px-4 py-3 text-sm outline-none mb-6 border transition-all focus:border-[#bc6288]"
               style={{
-                background: "rgba(0,0,0,0.4)",
-                borderColor: "rgba(255,255,255,0.1)",
-                color: "#e5e7eb",
+                background: "rgba(255, 255, 255, 0.85)",
+                borderColor: "rgba(58, 45, 77, 0.1)",
+                color: "#3a2d4d",
               }}
             />
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -702,15 +702,15 @@ function CaraInner() {
                   key={p.id || p._id || ""}
                   className="p-5 rounded-2xl border transition-all hover:-translate-y-1"
                   style={{
-                    background: "rgba(0,0,0,0.3)",
-                    borderColor: "rgba(255,255,255,0.06)",
+                    background: "rgba(255, 255, 255, 0.75)",
+                    borderColor: "rgba(58, 45, 77, 0.06)",
                   }}
                   onMouseEnter={(e) =>
-                    (e.currentTarget.style.borderColor = "rgba(244,63,94,0.3)")
+                    (e.currentTarget.style.borderColor = "rgba(188, 98, 136, 0.3)")
                   }
                   onMouseLeave={(e) =>
                     (e.currentTarget.style.borderColor =
-                      "rgba(255,255,255,0.06)")
+                      "rgba(58, 45, 77, 0.06)")
                   }
                 >
                   <div className="flex flex-col gap-4">
@@ -721,7 +721,7 @@ function CaraInner() {
                           className="w-12 h-12 shrink-0 rounded-xl flex items-center justify-center font-bold text-white shadow-xl text-lg"
                           style={{
                             background: PERSONA_GRADIENT,
-                            border: "1px solid rgba(255,255,255,0.1)",
+                            border: "1px solid rgba(58, 45, 77, 0.1)",
                           }}
                         >
                           {p.name.charAt(0)}
@@ -773,9 +773,9 @@ function CaraInner() {
                             key={i}
                             className="px-2 py-0.5 rounded-md text-[10px] font-semibold"
                             style={{
-                              background: "rgba(244,63,94,0.06)",
-                              color: "#f87171",
-                              border: "1px solid rgba(244,63,94,0.15)",
+                              background: "rgba(188, 98, 136, 0.06)",
+                              color: "#c4486a",
+                              border: "1px solid rgba(188, 98, 136, 0.15)",
                             }}
                           >
                             {e}
@@ -793,9 +793,9 @@ function CaraInner() {
                       }}
                       className="flex-1 py-2.5 rounded-xl text-xs cursor-pointer font-bold border transition-all flex items-center justify-center gap-1.5"
                       style={{
-                        background: "rgba(255,255,255,0.03)",
-                        borderColor: "rgba(255,255,255,0.1)",
-                        color: "#e5e7eb",
+                        background: "rgba(58, 45, 77, 0.03)",
+                        borderColor: "rgba(58, 45, 77, 0.1)",
+                        color: "#3a2d4d",
                       }}
                     >
                       <Eye size={14} />
@@ -803,7 +803,7 @@ function CaraInner() {
                     </button>
                     <button
                       onClick={() => startSimulation(p)}
-                      className="flex-1 py-2.5 rounded-xl text-xs cursor-pointer font-bold text-white border border-[#f43f5e] bg-[#f43f5e] hover:bg-[#e11d48] transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-rose-950/20"
+                      className="flex-1 py-2.5 rounded-xl text-xs cursor-pointer font-bold text-white border border-[#bc6288] bg-[#bc6288] hover:bg-[#a94f76] transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-rose-950/20"
                     >
                       <MessageCircle size={14} />
                       Simulate
@@ -817,11 +817,11 @@ function CaraInner() {
                 <div
                   className="w-20 h-20 rounded-2xl flex items-center justify-center mb-4 mx-auto"
                   style={{
-                    background: "rgba(244,63,94,0.06)",
-                    border: "1px solid rgba(244,63,94,0.12)",
+                    background: "rgba(188, 98, 136, 0.06)",
+                    border: "1px solid rgba(188, 98, 136, 0.12)",
                   }}
                 >
-                  <Users size={36} className="text-[#f43f5e]" />
+                  <Users size={36} className="text-[#bc6288]" />
                 </div>
                 <p className="text-gray-300 text-base font-semibold mb-1">
                   {personaScope === "account-unknown" ? "Identifying your LinkedIn account…" : personaScope === "migration-missing" ? "Database update needed" : "No personas yet"}
@@ -903,13 +903,13 @@ function CaraInner() {
       {showAddModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center"
-          style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(8px)" }}
+          style={{ background: "rgba(76, 58, 102, 0.34)", backdropFilter: "blur(8px)" }}
         >
           <div
             className="w-full max-w-lg p-8 rounded-2xl border animate-fade-in"
             style={{
-              background: "#0d0e18",
-              borderColor: "rgba(255,255,255,0.1)",
+              background: "#ffffff",
+              borderColor: "rgba(58, 45, 77, 0.1)",
             }}
           >
             {!analyzing ? (
@@ -919,11 +919,11 @@ function CaraInner() {
                     <div
                       className="w-10 h-10 rounded-xl flex items-center justify-center"
                       style={{
-                        background: "rgba(244,63,94,0.12)",
-                        border: "1px solid rgba(244,63,94,0.25)",
+                        background: "rgba(188, 98, 136, 0.12)",
+                        border: "1px solid rgba(188, 98, 136, 0.25)",
                       }}
                     >
-                      <Brain size={20} className="text-[#f43f5e]" />
+                      <Brain size={20} className="text-[#bc6288]" />
                     </div>
                     <div>
                       <h3 className="text-lg font-bold text-white">
@@ -950,11 +950,11 @@ function CaraInner() {
                     value={newProfileUrl}
                     onChange={(e) => { setNewProfileUrl(e.target.value); setAnalyzeError(""); }}
                     placeholder="https://linkedin.com/in/username"
-                    className="w-full rounded-xl px-4 py-3 text-sm outline-none border transition-all focus:border-[#f43f5e]"
+                    className="w-full rounded-xl px-4 py-3 text-sm outline-none border transition-all focus:border-[#bc6288]"
                     style={{
-                      background: "rgba(255,255,255,0.03)",
-                      borderColor: "rgba(255,255,255,0.1)",
-                      color: "#e5e7eb",
+                      background: "rgba(58, 45, 77, 0.03)",
+                      borderColor: "rgba(58, 45, 77, 0.1)",
+                      color: "#3a2d4d",
                     }}
                     autoFocus
                   />
@@ -993,7 +993,7 @@ function CaraInner() {
                   style={{
                     background: CARA_GRADIENT,
                     color: "white",
-                    boxShadow: "0 4px 14px rgba(244,63,94,0.25)",
+                    boxShadow: "0 4px 14px rgba(188, 98, 136, 0.25)",
                   }}
                 >
                   <Search size={18} />
@@ -1008,7 +1008,7 @@ function CaraInner() {
                     width: 64,
                     height: 64,
                     background: CARA_GRADIENT,
-                    boxShadow: "0 0 40px rgba(244,63,94,0.3)",
+                    boxShadow: "0 0 40px rgba(188, 98, 136, 0.3)",
                     animation: "ceevee-pulse 2s ease-in-out infinite",
                   }}
                 >
@@ -1028,14 +1028,14 @@ function CaraInner() {
                       style={{
                         background:
                           i === analyzeStep
-                            ? "rgba(244,63,94,0.08)"
+                            ? "rgba(188, 98, 136, 0.08)"
                             : "transparent",
                         opacity: i <= analyzeStep ? 1 : 0.3,
                       }}
                     >
                       <div className="w-5 h-5 flex items-center justify-center shrink-0">
                         {i < analyzeStep ? (
-                          <Sparkles size={14} stroke="#00e676" />
+                          <Sparkles size={14} stroke="#6678b8" />
                         ) : i === analyzeStep ? (
                           <div
                             className="spinner"
@@ -1048,7 +1048,7 @@ function CaraInner() {
                       <span
                         className="text-sm flex-1"
                         style={{
-                          color: i <= analyzeStep ? "#e5e7eb" : "#5a5e72",
+                          color: i <= analyzeStep ? "#3a2d4d" : "#82749a",
                         }}
                       >
                         {label}
@@ -1111,8 +1111,8 @@ function PersonaDetailView({
       <div
         className="p-6 rounded-2xl border mb-6"
         style={{
-          background: "rgba(0,0,0,0.3)",
-          borderColor: "rgba(255,255,255,0.08)",
+          background: "rgba(255, 255, 255, 0.75)",
+          borderColor: "rgba(58, 45, 77, 0.08)",
         }}
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -1121,7 +1121,7 @@ function PersonaDetailView({
               className="w-14 h-14 rounded-xl flex items-center justify-center font-bold text-xl text-white shadow-2xl"
               style={{
                 background: PERSONA_GRADIENT,
-                border: "1px solid rgba(255,255,255,0.1)",
+                border: "1px solid rgba(58, 45, 77, 0.1)",
               }}
             >
               {persona.name.charAt(0)}
@@ -1161,7 +1161,7 @@ function PersonaDetailView({
         {thin && (
           <div
             className="mt-4 flex items-start gap-3 rounded-xl border px-4 py-3 text-xs"
-            style={{ background: "rgba(245,158,11,0.08)", borderColor: "rgba(245,158,11,0.25)", color: "#fbbf24" }}
+            style={{ background: "rgba(176, 118, 31, 0.08)", borderColor: "rgba(176, 118, 31, 0.25)", color: "#a86f1c" }}
           >
             <AlertTriangle size={16} className="shrink-0 mt-0.5" />
             <p className="leading-relaxed">
@@ -1181,7 +1181,7 @@ function PersonaDetailView({
         {/* Communication Style (Conditional) */}
         {cs && (typeof cs === 'string' || (cs.commentStyle || (cs.linguisticPatterns && cs.linguisticPatterns.length > 0))) && (
           <DetailSection
-            icon={<MessageSquare size={16} className="text-[#f43f5e]" />}
+            icon={<MessageSquare size={16} className="text-[#bc6288]" />}
             title="Communication Style"
             description={typeof cs === 'object' ? cs.sectionDescription : "Analysis of interaction patterns and verbal shorthand."}
           >
@@ -1197,8 +1197,8 @@ function PersonaDetailView({
                     <DetailItem label="Engagement Model" value={cs.interactionModel} />
                   )}
                 </div>
-                <TagList label="Linguistic Patterns" items={cs.linguisticPatterns} color="#f43f5e" />
-                <TagList label="Shorthand & Slang" items={cs.shorthand} color="#8b5cf6" />
+                <TagList label="Linguistic Patterns" items={cs.linguisticPatterns} color="#bc6288" />
+                <TagList label="Shorthand & Slang" items={cs.shorthand} color="#8d67b9" />
               </>
             )}
           </DetailSection>
@@ -1206,7 +1206,7 @@ function PersonaDetailView({
 
         {/* Personality */}
         <DetailSection
-          icon={<Brain size={16} className="text-[#f43f5e]" />}
+          icon={<Brain size={16} className="text-[#bc6288]" />}
           title="Personality Profile"
           description={pp.sectionDescription}
         >
@@ -1219,44 +1219,44 @@ function PersonaDetailView({
               />
             )}
           </div>
-          <TagList label="Core Values" items={pp.values} color="#f43f5e" />
-          <TagList label="Motivations" items={pp.motivations} color="#10b981" />
-          <TagList label="Pet Peeves" items={pp.petPeeves} color="#ef4444" />
+          <TagList label="Core Values" items={pp.values} color="#bc6288" />
+          <TagList label="Motivations" items={pp.motivations} color="#9c5f9f" />
+          <TagList label="Pet Peeves" items={pp.petPeeves} color="#c4486a" />
           <TagList
             label="Personality Traps"
             items={pp.personalityTraps}
-            color="#f59e0b"
+            color="#b0761f"
           />
         </DetailSection>
 
         {/* Buyer Profile */}
         <DetailSection
-          icon={<Target size={16} className="text-[#f43f5e]" />}
+          icon={<Target size={16} className="text-[#bc6288]" />}
           title="Buyer Profile"
           description={bp.sectionDescription}
         >
           <TagList
             label="Decision Factors"
             items={bp.decisionFactors}
-            color="#0ea5e9"
+            color="#8766b8"
           />
           <TagList
             label="Likely Objections"
             items={bp.likelyObjections}
-            color="#ef4444"
+            color="#c4486a"
           />
           <TagList
             label="Buying Triggers"
             items={bp.buyingTriggers}
-            color="#10b981"
+            color="#9c5f9f"
           />
-          <TagList label="Deal Breakers" items={bp.dealBreakers} color="#f43f5e" />
-          <TagList label="Trust Evidence" items={bp.trustBuilders} color="#8b5cf6" />
+          <TagList label="Deal Breakers" items={bp.dealBreakers} color="#bc6288" />
+          <TagList label="Trust Evidence" items={bp.trustBuilders} color="#8d67b9" />
         </DetailSection>
 
         {/* Professional */}
         <DetailSection
-          icon={<TrendingUp size={16} className="text-[#f43f5e]" />}
+          icon={<TrendingUp size={16} className="text-[#bc6288]" />}
           title="Professional Insights"
           description={pi.sectionDescription}
         >
@@ -1268,31 +1268,31 @@ function PersonaDetailView({
               <DetailItem label="Current Focus" value={pi.currentFocus} />
             )}
           </div>
-          <TagList label="Key Challenges" items={pi.challenges} color="#ef4444" />
+          <TagList label="Key Challenges" items={pi.challenges} color="#c4486a" />
           <TagList
             label="Top Achievements"
             items={pi.achievements}
-            color="#10b981"
+            color="#9c5f9f"
           />
           <TagList
             label="Expertise"
             items={pi.areasOfExpertise}
-            color="#0ea5e9"
+            color="#8766b8"
           />
-          <TagList label="Secret Hooks" items={pi.secretHooks} color="#f43f5e" />
+          <TagList label="Secret Hooks" items={pi.secretHooks} color="#bc6288" />
         </DetailSection>
 
         {/* Sales Approach */}
         <DetailSection
-          icon={<Zap size={16} className="text-[#f43f5e]" />}
+          icon={<Zap size={16} className="text-[#bc6288]" />}
           title="Sales Approach"
           description={sa.sectionDescription}
         >
           {sa.bestApproach && (
             <DetailItem label="Golden Strategy" value={sa.bestApproach} />
           )}
-          <TagList label="Do This" items={sa.doThis} color="#10b981" />
-          <TagList label="Avoid This" items={sa.avoidThis} color="#ef4444" />
+          <TagList label="Do This" items={sa.doThis} color="#9c5f9f" />
+          <TagList label="Avoid This" items={sa.avoidThis} color="#c4486a" />
           {sa.openingAngles && sa.openingAngles.length > 0 && (
             <div className="mt-3">
               <p className="text-[10px] font-bold text-gray-500 uppercase mb-2">
@@ -1300,7 +1300,7 @@ function PersonaDetailView({
               </p>
               {sa.openingAngles.map((angle: string, i: number) => (
                 <div key={i} className="flex items-start gap-2 mb-2 p-2 rounded-lg bg-white/5">
-                  <span className="text-[#f43f5e] font-bold text-xs">
+                  <span className="text-[#bc6288] font-bold text-xs">
                     {i + 1}.
                   </span>
                   <p className="text-xs text-gray-300 line-clamp-1">{angle}</p>
@@ -1328,30 +1328,30 @@ function BuyerTypeBadge({
       return {
         label: "Analytical",
         desc: "Data-driven and methodical. Values ROI, technical specs, and detailed proof. Avoid fluff.",
-        color: "#0ea5e9",
+        color: "#8766b8",
       };
     if (lower.includes("driver"))
       return {
         label: "Driver",
         desc: "Results-oriented and decisive. Wants direct summaries and bottom-line impact. Be brief.",
-        color: "#f43f5e",
+        color: "#bc6288",
       };
     if (lower.includes("amiable"))
       return {
         label: "Amiable",
         desc: "Relationship-focused and cautious. Values trust, peer reviews, and connection. Don't be pushy.",
-        color: "#8b5cf6",
+        color: "#8d67b9",
       };
     if (lower.includes("expressive"))
       return {
         label: "Expressive",
         desc: "Vision-driven and creative. Cares about innovation, prestige, and big-picture ideas. Be energetic.",
-        color: "#f59e0b",
+        color: "#b0761f",
       };
     return {
       label: t.length > 20 ? t.substring(0, 17) + "..." : t,
       desc: t.length > 20 ? t : "A unique professional persona with specific buying preferences and decision factors.",
-      color: "#94a3b8",
+      color: "#6c5e80",
     };
   };
 
@@ -1374,8 +1374,8 @@ function BuyerTypeBadge({
       <div
         className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-3 rounded-xl border shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 text-left"
         style={{
-          background: "#0d0e18",
-          borderColor: "rgba(255,255,255,0.1)",
+          background: "#ffffff",
+          borderColor: "rgba(58, 45, 77, 0.1)",
           backdropFilter: "blur(12px)",
         }}
       >
@@ -1391,8 +1391,8 @@ function BuyerTypeBadge({
         <div
           className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 border-r border-b"
           style={{
-            background: "#0d0e18",
-            borderColor: "rgba(255,255,255,0.1)",
+            background: "#ffffff",
+            borderColor: "rgba(58, 45, 77, 0.1)",
           }}
         />
       </div>
@@ -1412,18 +1412,18 @@ function WarmthBadge({
       return {
         label: "Highly Receptive",
         desc: "This person is open to networking and likely to engage with personalized outreach.",
-        color: "#10b981",
+        color: "#9c5f9f",
       };
     if (l > 4)
       return {
         label: "Selective",
         desc: "Professional and focused. Requires a clear, value-driven approach to secure interest.",
-        color: "#f59e0b",
+        color: "#b0761f",
       };
     return {
       label: "Protective",
       desc: "Highly protective of their time. Requires significant trust-building and social proof.",
-      color: "#ef4444",
+      color: "#c4486a",
     };
   };
 
@@ -1446,8 +1446,8 @@ function WarmthBadge({
       <div
         className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-56 p-3 rounded-xl border shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50"
         style={{
-          background: "#0d0e18",
-          borderColor: "rgba(255,255,255,0.1)",
+          background: "#ffffff",
+          borderColor: "rgba(58, 45, 77, 0.1)",
           backdropFilter: "blur(12px)",
         }}
       >
@@ -1466,8 +1466,8 @@ function WarmthBadge({
         <div
           className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 border-r border-b"
           style={{
-            background: "#0d0e18",
-            borderColor: "rgba(255,255,255,0.1)",
+            background: "#ffffff",
+            borderColor: "rgba(58, 45, 77, 0.1)",
           }}
         />
       </div>
@@ -1499,16 +1499,16 @@ function DetailSection({
     <div
       className="p-5 rounded-2xl border"
       style={{
-        background: "rgba(0,0,0,0.3)",
-        borderColor: "rgba(255,255,255,0.08)",
+        background: "rgba(255, 255, 255, 0.75)",
+        borderColor: "rgba(58, 45, 77, 0.08)",
       }}
     >
       <div className="flex items-center gap-2 mb-1">
         <div
           className="w-8 h-8 rounded-lg flex items-center justify-center"
           style={{
-            background: "rgba(244,63,94,0.1)",
-            border: "1px solid rgba(244,63,94,0.2)",
+            background: "rgba(188, 98, 136, 0.1)",
+            border: "1px solid rgba(188, 98, 136, 0.2)",
           }}
         >
           {icon}
@@ -1640,7 +1640,7 @@ function StagingTab({
               Environment
             </span>
           </h1>
-          <p className="text-sm" style={{ color: "#5a5e72" }}>
+          <p className="text-sm" style={{ color: "#82749a" }}>
             Select a persona to start a practice conversation. Cara will
             roleplay as the prospect.
           </p>
@@ -1651,15 +1651,15 @@ function StagingTab({
               key={p._id || p.id}
               className="p-5 rounded-2xl border transition-all cursor-pointer hover:-translate-y-1"
               style={{
-                background: "rgba(0,0,0,0.3)",
-                borderColor: "rgba(255,255,255,0.06)",
+                background: "rgba(255, 255, 255, 0.75)",
+                borderColor: "rgba(58, 45, 77, 0.06)",
               }}
               onClick={() => onSelectPersona(p)}
               onMouseEnter={(e) =>
-                (e.currentTarget.style.borderColor = "rgba(244,63,94,0.3)")
+                (e.currentTarget.style.borderColor = "rgba(188, 98, 136, 0.3)")
               }
               onMouseLeave={(e) =>
-                (e.currentTarget.style.borderColor = "rgba(255,255,255,0.06)")
+                (e.currentTarget.style.borderColor = "rgba(58, 45, 77, 0.06)")
               }
             >
               <div className="flex items-center gap-3">
@@ -1667,7 +1667,7 @@ function StagingTab({
                   className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white shadow-xl"
                   style={{
                     background: PERSONA_GRADIENT,
-                    border: "1px solid rgba(255,255,255,0.1)",
+                    border: "1px solid rgba(58, 45, 77, 0.1)",
                   }}
                 >
                   {p.name.charAt(0)}
@@ -1684,7 +1684,7 @@ function StagingTab({
                   <span
                     className="px-2 py-0.5 rounded-md text-[10px] font-bold"
                     style={{
-                      background: "rgba(244,63,94,0.1)",
+                      background: "rgba(188, 98, 136, 0.1)",
                       color: CARA_COLOR,
                     }}
                   >
@@ -1732,8 +1732,8 @@ function StagingTab({
           <div
             className="p-4 rounded-2xl border"
             style={{
-              background: "rgba(0,0,0,0.3)",
-              borderColor: "rgba(255,255,255,0.08)",
+              background: "rgba(255, 255, 255, 0.75)",
+              borderColor: "rgba(58, 45, 77, 0.08)",
             }}
           >
             <div className="flex items-center gap-3 mb-3">
@@ -1748,7 +1748,7 @@ function StagingTab({
             </div>
             {bp.buyerType && (
               <div className="flex items-center gap-2 mb-2">
-                <Target size={12} className="text-[#f43f5e]" />
+                <Target size={12} className="text-[#bc6288]" />
                 <span className="text-xs text-gray-400">{bp.buyerType}</span>
               </div>
             )}
@@ -1784,8 +1784,8 @@ function StagingTab({
           <div
             className="p-4 rounded-2xl border"
             style={{
-              background: "rgba(0,0,0,0.3)",
-              borderColor: "rgba(255,255,255,0.08)",
+              background: "rgba(255, 255, 255, 0.75)",
+              borderColor: "rgba(58, 45, 77, 0.08)",
             }}
           >
             <div className="flex items-center justify-between mb-3">
@@ -1795,7 +1795,7 @@ function StagingTab({
               </h4>
               <button
                 onClick={onNewSession}
-                className="text-[10px] text-[#f43f5e] font-bold cursor-pointer hover:underline"
+                className="text-[10px] text-[#bc6288] font-bold cursor-pointer hover:underline"
               >
                 + New
               </button>
@@ -1812,7 +1812,7 @@ function StagingTab({
                       type="button"
                       key={s.id || s._id || s.sessionId}
                       onClick={() => onLoadSession(s)}
-                      className={`w-full text-left p-2.5 rounded-lg border transition-all cursor-pointer text-xs ${active ? "border-[#f43f5e]/40 bg-[#f43f5e]/10" : "border-white/5 bg-white/[0.02] hover:border-[#f43f5e]/30"}`}
+                      className={`w-full text-left p-2.5 rounded-lg border transition-all cursor-pointer text-xs ${active ? "border-[#bc6288]/40 bg-[#bc6288]/10" : "border-white/5 bg-white/[0.02] hover:border-[#bc6288]/30"}`}
                     >
                       <p className="font-semibold text-gray-300 line-clamp-1">
                         {firstUser || "Conversation"}
@@ -1833,21 +1833,21 @@ function StagingTab({
         <div
           className="lg:col-span-3 flex flex-col rounded-2xl border"
           style={{
-            background: "rgba(8,9,16,0.6)",
-            borderColor: "rgba(255,255,255,0.08)",
+            background: "rgba(252, 248, 251, 0.6)",
+            borderColor: "rgba(58, 45, 77, 0.08)",
             backdropFilter: "blur(20px)",
           }}
         >
           {/* Chat header */}
           <div
             className="px-6 py-4 border-b flex items-center gap-3"
-            style={{ borderColor: "rgba(255,255,255,0.06)" }}
+            style={{ borderColor: "rgba(58, 45, 77, 0.06)" }}
           >
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-white text-sm"
               style={{
                 background: PERSONA_GRADIENT,
-                border: "1px solid rgba(255,255,255,0.1)",
+                border: "1px solid rgba(58, 45, 77, 0.1)",
               }}
             >
               {selectedPersona.name.charAt(0)}
@@ -1860,7 +1860,7 @@ function StagingTab({
                 Staging simulation — practice your pitch
               </p>
             </div>
-            <span className="ml-auto px-2 py-1 rounded-md text-[10px] font-bold bg-[#f43f5e]/10 text-[#f43f5e] border border-[#f43f5e]/20 animate-pulse">
+            <span className="ml-auto px-2 py-1 rounded-md text-[10px] font-bold bg-[#bc6288]/10 text-[#bc6288] border border-[#bc6288]/20 animate-pulse">
               LIVE SIMULATION
             </span>
           </div>
@@ -1889,20 +1889,20 @@ function StagingTab({
                   style={{
                     background:
                       m.role === "user"
-                        ? "rgba(244,63,94,0.12)"
-                        : "rgba(255,255,255,0.04)",
+                        ? "rgba(188, 98, 136, 0.12)"
+                        : "rgba(58, 45, 77, 0.04)",
                     border:
                       m.role === "user"
-                        ? "1px solid rgba(244,63,94,0.2)"
-                        : "1px solid rgba(255,255,255,0.08)",
-                    color: "#e5e7eb",
+                        ? "1px solid rgba(188, 98, 136, 0.2)"
+                        : "1px solid rgba(58, 45, 77, 0.08)",
+                    color: "#3a2d4d",
                   }}
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <span
                       className="text-[10px] font-bold uppercase"
                       style={{
-                        color: m.role === "user" ? "#f43f5e" : "#8b8fa3",
+                        color: m.role === "user" ? "#bc6288" : "#6c5e80",
                       }}
                     >
                       {m.role === "user"
@@ -1919,8 +1919,8 @@ function StagingTab({
                 <div
                   className="p-4 rounded-2xl rounded-bl-md"
                   style={{
-                    background: "rgba(255,255,255,0.04)",
-                    border: "1px solid rgba(255,255,255,0.08)",
+                    background: "rgba(58, 45, 77, 0.04)",
+                    border: "1px solid rgba(58, 45, 77, 0.08)",
                   }}
                 >
                   <div className="flex items-center gap-2">
@@ -1941,7 +1941,7 @@ function StagingTab({
           {/* Input */}
           <div
             className="px-6 py-4 border-t"
-            style={{ borderColor: "rgba(255,255,255,0.06)" }}
+            style={{ borderColor: "rgba(58, 45, 77, 0.06)" }}
           >
             <div className="flex items-center gap-3">
               <input
@@ -1954,11 +1954,11 @@ function StagingTab({
                   }
                 }}
                 placeholder="Type your sales pitch or message..."
-                className="flex-1 rounded-xl px-4 py-3 text-sm outline-none border transition-all focus:border-[#f43f5e]"
+                className="flex-1 rounded-xl px-4 py-3 text-sm outline-none border transition-all focus:border-[#bc6288]"
                 style={{
-                  background: "rgba(255,255,255,0.03)",
-                  borderColor: "rgba(255,255,255,0.1)",
-                  color: "#e5e7eb",
+                  background: "rgba(58, 45, 77, 0.03)",
+                  borderColor: "rgba(58, 45, 77, 0.1)",
+                  color: "#3a2d4d",
                 }}
                 disabled={simSending}
               />
@@ -2066,7 +2066,7 @@ function ScriptLabTab({
               Lab
             </span>
           </h1>
-          <p className="text-sm" style={{ color: "#5a5e72" }}>
+          <p className="text-sm" style={{ color: "#82749a" }}>
             Select a persona, then test your sales script against their profile.
           </p>
         </div>
@@ -2074,10 +2074,10 @@ function ScriptLabTab({
           {personas.map((p) => (
             <div
               key={p.id || p._id}
-              className="p-5 rounded-2xl border transition-all cursor-pointer hover:-translate-y-1 hover:border-[#f43f5e]/30"
+              className="p-5 rounded-2xl border transition-all cursor-pointer hover:-translate-y-1 hover:border-[#bc6288]/30"
               style={{
-                background: "rgba(0,0,0,0.3)",
-                borderColor: "rgba(255,255,255,0.06)",
+                background: "rgba(255, 255, 255, 0.75)",
+                borderColor: "rgba(58, 45, 77, 0.06)",
               }}
               onClick={() => setSelectedPersona(p)}
             >
@@ -2086,7 +2086,7 @@ function ScriptLabTab({
                   className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white shadow-xl"
                   style={{
                     background: PERSONA_GRADIENT,
-                    border: "1px solid rgba(255,255,255,0.1)",
+                    border: "1px solid rgba(58, 45, 77, 0.1)",
                   }}
                 >
                   {p.name.charAt(0)}
@@ -2121,19 +2121,19 @@ function ScriptLabTab({
       <div
         className="p-6 rounded-2xl border mb-6"
         style={{
-          background: "rgba(8,9,16,0.6)",
-          borderColor: "rgba(255,255,255,0.08)",
+          background: "rgba(252, 248, 251, 0.6)",
+          borderColor: "rgba(58, 45, 77, 0.08)",
         }}
       >
         <div className="flex items-center gap-3 mb-5">
           <div
             className="w-10 h-10 rounded-xl flex items-center justify-center"
             style={{
-              background: "rgba(244,63,94,0.12)",
-              border: "1px solid rgba(244,63,94,0.25)",
+              background: "rgba(188, 98, 136, 0.12)",
+              border: "1px solid rgba(188, 98, 136, 0.25)",
             }}
           >
-            <FlaskConical size={20} className="text-[#f43f5e]" />
+            <FlaskConical size={20} className="text-[#bc6288]" />
           </div>
           <div>
             <h3 className="text-base font-bold text-white">
@@ -2148,11 +2148,11 @@ function ScriptLabTab({
           value={salesScript}
           onChange={(e) => setSalesScript(e.target.value)}
           placeholder="Type your sales pitch or message..."
-          className="w-full rounded-xl px-4 py-3 text-sm outline-none resize-none min-h-[120px] focus:border-[#f43f5e] transition-all"
+          className="w-full rounded-xl px-4 py-3 text-sm outline-none resize-none min-h-[120px] focus:border-[#bc6288] transition-all"
           style={{
-            background: "rgba(255,255,255,0.03)",
-            border: "1px solid rgba(255,255,255,0.1)",
-            color: "#e5e7eb",
+            background: "rgba(58, 45, 77, 0.03)",
+            border: "1px solid rgba(58, 45, 77, 0.1)",
+            color: "#3a2d4d",
           }}
         />
         <button
@@ -2175,16 +2175,16 @@ function ScriptLabTab({
             <div
               className="relative p-6 rounded-2xl border"
               style={{
-                background: "rgba(255,255,255,0.02)",
-                borderColor: "rgba(255,255,255,0.1)",
+                background: "rgba(58, 45, 77, 0.02)",
+                borderColor: "rgba(58, 45, 77, 0.1)",
               }}
             >
               <div
                 className="absolute -top-3 left-6 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg"
                 style={{
-                  background: "#1e293b",
-                  color: "#f8fafc",
-                  border: "1px solid #334155",
+                  background: "#8a72bf",
+                  color: "#3a2d4d",
+                  border: "1px solid #a08acb",
                 }}
               >
                 In-Character Response
@@ -2198,13 +2198,13 @@ function ScriptLabTab({
             <div
               className="relative p-6 rounded-2xl border"
               style={{
-                background: "rgba(244,63,94,0.05)",
-                borderColor: "rgba(244,63,94,0.2)",
+                background: "rgba(188, 98, 136, 0.05)",
+                borderColor: "rgba(188, 98, 136, 0.2)",
               }}
             >
               <div
                 className="absolute -top-3 left-6 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg"
-                style={{ background: "#f43f5e", color: "white" }}
+                style={{ background: "#bc6288", color: "white" }}
               >
                 Analysis
               </div>
@@ -2217,13 +2217,13 @@ function ScriptLabTab({
             <div
               className="relative p-6 rounded-2xl border"
               style={{
-                background: "rgba(16,185,129,0.05)",
-                borderColor: "rgba(16,185,129,0.2)",
+                background: "rgba(156, 95, 159, 0.05)",
+                borderColor: "rgba(156, 95, 159, 0.2)",
               }}
             >
               <div
                 className="absolute -top-3 left-6 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg"
-                style={{ background: "#10b981", color: "white" }}
+                style={{ background: "#9c5f9f", color: "white" }}
               >
                 Improved Script
               </div>

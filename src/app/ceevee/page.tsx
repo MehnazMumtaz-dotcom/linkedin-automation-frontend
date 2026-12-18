@@ -176,9 +176,9 @@ function CopyButton({ text, label }: { text: string; label?: string }) {
       }}
       className="ceevee-copy-btn"
       style={{
-        background: copied ? "rgba(0,230,118,0.08)" : "rgba(255,255,255,0.04)",
-        borderColor: copied ? "rgba(0,230,118,0.25)" : "rgba(255,255,255,0.08)",
-        color: copied ? "#00e676" : "#8b8fa3",
+        background: copied ? "rgba(102, 120, 184, 0.08)" : "rgba(58, 45, 77, 0.04)",
+        borderColor: copied ? "rgba(102, 120, 184, 0.25)" : "rgba(58, 45, 77, 0.08)",
+        color: copied ? "#6678b8" : "#6c5e80",
       }}
     >
       {copied ? (
@@ -199,11 +199,11 @@ function CopyButton({ text, label }: { text: string; label?: string }) {
 // ── Confidence Badge ───────────────────────────────────────────────────────────
 
 function ConfidenceBadge({ score }: { score: number }) {
-  let color = "#8b8fa3";
+  let color = "#6c5e80";
   let label = "Fair";
-  if (score >= 90) { color = "#00e676"; label = "Excellent"; }
-  else if (score >= 80) { color = "#00b4d8"; label = "Strong"; }
-  else if (score >= 70) { color = "#c96ef5"; label = "Good"; }
+  if (score >= 90) { color = "#6678b8"; label = "Excellent"; }
+  else if (score >= 80) { color = "#9a74c0"; label = "Strong"; }
+  else if (score >= 70) { color = "#a86aae"; label = "Good"; }
 
   return (
     <span
@@ -222,13 +222,13 @@ function SectionHeader({ icon, title, subtitle }: { icon: React.ReactNode; title
     <div className="flex items-center gap-3 mb-5">
       <div
         className="flex items-center justify-center rounded-lg shrink-0"
-        style={{ width: 36, height: 36, background: "rgba(2,132,199,0.1)", border: "1px solid rgba(2,132,199,0.2)" }}
+        style={{ width: 36, height: 36, background: "rgba(118, 86, 168, 0.1)", border: "1px solid rgba(118, 86, 168, 0.2)" }}
       >
         {icon}
       </div>
       <div>
         <h3 className="text-[15px] font-bold text-white">{title}</h3>
-        {subtitle && <p className="text-[11px] mt-0.5" style={{ color: "#5a5e72" }}>{subtitle}</p>}
+        {subtitle && <p className="text-[11px] mt-0.5" style={{ color: "#82749a" }}>{subtitle}</p>}
       </div>
     </div>
   );
@@ -266,8 +266,8 @@ function LoadingOverlay({ step, elapsedSec, liveDetail, livePct, onCancel }: { s
           style={{
             width: 64,
             height: 64,
-            background: "linear-gradient(135deg, #0ea5e9, #2563eb)",
-            boxShadow: "0 0 40px rgba(14, 165, 233, 0.3)",
+            background: "linear-gradient(135deg, #8766b8, #6660ab)",
+            boxShadow: "0 0 40px rgba(135, 102, 184, 0.3)",
             animation: "ceevee-pulse 2s ease-in-out infinite",
           }}
         >
@@ -277,11 +277,11 @@ function LoadingOverlay({ step, elapsedSec, liveDetail, livePct, onCancel }: { s
         <h3 className="text-lg font-bold text-white mb-1">Researching Prospect</h3>
         <div className="flex items-center justify-center gap-3 mb-5">
           <span className="text-sm text-gray-400">Elapsed</span>
-          <span className="text-sm font-mono font-bold text-[#0ea5e9] bg-[#0ea5e9]/10 px-2 py-0.5 rounded-md">
+          <span className="text-sm font-mono font-bold text-[#8766b8] bg-[#8766b8]/10 px-2 py-0.5 rounded-md">
             {formatElapsed(elapsedSec)}
           </span>
           {livePct != null && livePct > 0 && (
-            <span className="text-sm font-mono font-bold text-[#0ea5e9]">{livePct}%</span>
+            <span className="text-sm font-mono font-bold text-[#8766b8]">{livePct}%</span>
           )}
         </div>
 
@@ -291,20 +291,20 @@ function LoadingOverlay({ step, elapsedSec, liveDetail, livePct, onCancel }: { s
               key={i}
               className="flex items-center gap-3 px-4 py-2 rounded-lg transition-all duration-500"
               style={{
-                background: i === step ? "rgba(14,165,233,0.08)" : "transparent",
+                background: i === step ? "rgba(135, 102, 184, 0.08)" : "transparent",
                 opacity: i <= step ? 1 : 0.3,
               }}
             >
               <div className="w-5 h-5 flex items-center justify-center shrink-0">
                 {i < step ? (
-                  <Check size={14} stroke="#00e676" strokeWidth={2.5} />
+                  <Check size={14} stroke="#6678b8" strokeWidth={2.5} />
                 ) : i === step ? (
                   <div className="spinner" style={{ width: 14, height: 14, borderWidth: 2 }} />
                 ) : (
                   <div className="w-1.5 h-1.5 rounded-full bg-gray-600" />
                 )}
               </div>
-              <span className="text-sm text-left flex-1" style={{ color: i <= step ? "#e5e7eb" : "#5a5e72" }}>
+              <span className="text-sm text-left flex-1" style={{ color: i <= step ? "#3a2d4d" : "#82749a" }}>
                 {label}
               </span>
             </div>
@@ -312,7 +312,7 @@ function LoadingOverlay({ step, elapsedSec, liveDetail, livePct, onCancel }: { s
         </div>
 
         {liveDetail && (
-          <p className="text-xs text-[#0ea5e9]/70 mb-4 font-mono truncate">{liveDetail}</p>
+          <p className="text-xs text-[#8766b8]/70 mb-4 font-mono truncate">{liveDetail}</p>
         )}
 
         {/* Progress bar — driven by real SSE pct */}
@@ -321,7 +321,7 @@ function LoadingOverlay({ step, elapsedSec, liveDetail, livePct, onCancel }: { s
             className="h-full rounded-full transition-all duration-700 ease-out relative"
             style={{
               width: `${progressPct}%`,
-              background: "linear-gradient(135deg, #0ea5e9, #2563eb)",
+              background: "linear-gradient(135deg, #8766b8, #6660ab)",
             }}
           >
             <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
@@ -726,7 +726,7 @@ export default function CeeveePage() {
   ];
 
   return (
-    <div className="relative min-h-screen" style={{ background: "#080910" }}>
+    <div className="relative min-h-screen" style={{ background: "#fcf8fb" }}>
       <div className="bg-mesh" />
 
       {/* ── Toast ── */}
@@ -734,9 +734,9 @@ export default function CeeveePage() {
         <div
           className="fixed bottom-6 right-6 z-50 animate-fade-in flex items-center gap-3 px-5 py-3 rounded-xl border text-sm font-semibold shadow-2xl"
           style={{
-            background: toast.type === "success" ? "rgba(0,230,118,0.1)" : "rgba(239,68,68,0.1)",
-            color: toast.type === "success" ? "#00e676" : "#ef4444",
-            borderColor: toast.type === "success" ? "rgba(0,230,118,0.2)" : "rgba(239,68,68,0.2)",
+            background: toast.type === "success" ? "rgba(102, 120, 184, 0.1)" : "rgba(196, 72, 106, 0.1)",
+            color: toast.type === "success" ? "#6678b8" : "#c4486a",
+            borderColor: toast.type === "success" ? "rgba(102, 120, 184, 0.2)" : "rgba(196, 72, 106, 0.2)",
             backdropFilter: "blur(12px)",
           }}
         >
@@ -748,19 +748,19 @@ export default function CeeveePage() {
       <header
         className="sticky top-0 z-50 border-b"
         style={{
-          background: "rgba(8,9,16,0.85)",
+          background: "rgba(252, 248, 251, 0.85)",
           backdropFilter: "blur(16px)",
-          borderColor: "rgba(255,255,255,0.06)",
+          borderColor: "rgba(58, 45, 77, 0.06)",
         }}
       >
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-y-3 px-4 sm:px-6 pr-16 sm:pr-20 py-3.5">
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-            <div className="flex items-center justify-center rounded-lg shadow-lg" style={{ width: 32, height: 32, background: "linear-gradient(135deg, #0284c7, #00b4d8)" }}>
+            <div className="flex items-center justify-center rounded-lg shadow-lg" style={{ width: 32, height: 32, background: "linear-gradient(135deg, #7656a8, #9a74c0)" }}>
               <Search size={16} stroke="white" />
             </div>
             <div>
-              <p className="text-sm font-bold" style={{ color: "#e5e7eb", lineHeight: 1.2 }}>Ceevee</p>
-              <p className="text-[11px]" style={{ color: "#4b5268" }}>Prospect Research Bot</p>
+              <p className="text-sm font-bold" style={{ color: "#3a2d4d", lineHeight: 1.2 }}>Ceevee</p>
+              <p className="text-[11px]" style={{ color: "#8d80a0" }}>Prospect Research Bot</p>
             </div>
             
             <BotSwitcher currentBotId="ceevee" />
@@ -793,20 +793,20 @@ export default function CeeveePage() {
             <div className="text-center mb-10">
               <p
                 className="text-[11px] font-bold uppercase tracking-widest mb-3"
-                style={{ color: "#00b4d8" }}
+                style={{ color: "#9a74c0" }}
               >
                 AI-Powered Prospect Intelligence
               </p>
               <h1
                 className="text-4xl font-extrabold tracking-tight leading-tight mb-4"
-                style={{ color: "#ffffff" }}
+                style={{ color: "#3a2d4d" }}
               >
                 Know your prospect{" "}
                 <span className="bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-blue-500">
                   before you message.
                 </span>
               </h1>
-              <p className="text-[15px] leading-relaxed mx-auto max-w-lg" style={{ color: "#a1a1aa" }}>
+              <p className="text-[15px] leading-relaxed mx-auto max-w-lg" style={{ color: "#6c5e80" }}>
                 Paste a LinkedIn profile URL. Ceevee will scrape their profile and posts, then use AI to generate a
                 comprehensive research dossier with personalized conversation starters.
               </p>
@@ -855,13 +855,13 @@ export default function CeeveePage() {
                     onChange={(e) => setPostsLimit(Number(e.target.value))}
                     className="flex-1"
                     style={{
-                      accentColor: "#0ea5e9",
+                      accentColor: "#8766b8",
                       height: 4,
                     }}
                   />
                   <span className="text-sm font-mono font-bold text-white min-w-[40px] text-right">{postsLimit}</span>
                 </div>
-                <p className="mt-1.5 text-xs" style={{ color: "#5a5e72" }}>
+                <p className="mt-1.5 text-xs" style={{ color: "#82749a" }}>
                   More posts = deeper analysis, but takes longer
                 </p>
               </div>
@@ -871,9 +871,9 @@ export default function CeeveePage() {
                 disabled={loading || !profileUrl.trim()}
                 className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-[15px] transition-all cursor-pointer disabled:opacity-50"
                 style={{
-                  background: "linear-gradient(135deg, #0ea5e9, #2563eb)",
+                  background: "linear-gradient(135deg, #8766b8, #6660ab)",
                   color: "white",
-                  boxShadow: "0 4px 14px 0 rgba(14, 165, 233, 0.39)",
+                  boxShadow: "0 4px 14px 0 rgba(135, 102, 184, 0.39)",
                 }}
               >
                   <Search size={18} />
@@ -897,9 +897,9 @@ export default function CeeveePage() {
                   onClick={handleAnalyzeFromScraper}
                   className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-[15px] transition-all cursor-pointer border"
                   style={{
-                    background: "rgba(255,255,255,0.03)",
-                    borderColor: "rgba(255,255,255,0.1)",
-                    color: "#e5e7eb",
+                    background: "rgba(58, 45, 77, 0.03)",
+                    borderColor: "rgba(58, 45, 77, 0.1)",
+                    color: "#3a2d4d",
                   }}
                 >
                   <FileText size={16} />
@@ -912,7 +912,7 @@ export default function CeeveePage() {
             {history.length > 0 && (
               <div id="ceevee-history" className="mt-10">
                 <h2 className="text-sm font-bold text-white mb-1">Previous research ({history.length})</h2>
-                <p className="text-xs mb-4" style={{ color: "#5a5e72" }}>
+                <p className="text-xs mb-4" style={{ color: "#82749a" }}>
                   {!storageProblem
                     ? "Saved in your database. Click a profile to open its report."
                     : storageProblem === "table-missing"
@@ -935,7 +935,7 @@ export default function CeeveePage() {
                           {item.profile.headline && (
                             <span className="block text-xs text-gray-400 truncate">{item.profile.headline}</span>
                           )}
-                          <span className="block text-[11px] mt-1" style={{ color: "#5a5e72" }}>
+                          <span className="block text-[11px] mt-1" style={{ color: "#82749a" }}>
                             {new Date(item.meta.generatedAt).toLocaleString()} · {item.meta.postsAnalyzed} posts analyzed
                           </span>
                         </button>
@@ -944,7 +944,7 @@ export default function CeeveePage() {
                           onClick={() => handleRemoveReport(id)}
                           aria-label={`Remove research for ${item.profile.name}`}
                           className="shrink-0 mr-3 text-xs px-3 py-1.5 rounded-lg border border-white/10 cursor-pointer"
-                          style={{ color: confirmRemove === id ? "#f87171" : "#9ca3af" }}
+                          style={{ color: confirmRemove === id ? "#c4486a" : "#6c5e80" }}
                         >
                           {confirmRemove === id ? "Confirm?" : "Remove"}
                         </button>
@@ -968,8 +968,8 @@ export default function CeeveePage() {
                     style={{
                       width: 64,
                       height: 64,
-                      background: "linear-gradient(135deg, #0ea5e9, #2563eb)",
-                      boxShadow: "0 4px 16px rgba(14, 165, 233, 0.3)",
+                      background: "linear-gradient(135deg, #8766b8, #6660ab)",
+                      boxShadow: "0 4px 16px rgba(135, 102, 184, 0.3)",
                     }}
                   >
                     {formatDisplayName(data.profile.name)
@@ -1046,9 +1046,9 @@ export default function CeeveePage() {
                   onClick={() => setActiveSection(i)}
                   className="px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer whitespace-nowrap"
                   style={{
-                    background: activeSection === i ? "rgba(14,165,233,0.12)" : "transparent",
-                    color: activeSection === i ? "#0ea5e9" : "#6b7280",
-                    border: activeSection === i ? "1px solid rgba(14,165,233,0.2)" : "1px solid transparent",
+                    background: activeSection === i ? "rgba(135, 102, 184, 0.12)" : "transparent",
+                    color: activeSection === i ? "#8766b8" : "#82749a",
+                    border: activeSection === i ? "1px solid rgba(135, 102, 184, 0.2)" : "1px solid transparent",
                   }}
                 >
                   {s.label}
@@ -1072,7 +1072,7 @@ export default function CeeveePage() {
                 <div className="p-6 rounded-2xl border border-white/10 bg-white/[0.02]">
                   <SectionHeader
                     icon={
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" strokeWidth="2">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8766b8" strokeWidth="2">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                         <polyline points="14 2 14 8 20 8" />
                         <line x1="16" y1="13" x2="8" y2="13" />
@@ -1170,7 +1170,7 @@ export default function CeeveePage() {
                 <div className="p-6 rounded-2xl border border-white/10 bg-white/[0.02]">
                   <SectionHeader
                     icon={
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" strokeWidth="2">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8766b8" strokeWidth="2">
                         <path d="M12 20h9" />
                         <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
                       </svg>
@@ -1227,7 +1227,7 @@ export default function CeeveePage() {
                   <div className="p-6 rounded-2xl border border-white/10 bg-white/[0.02]">
                     <SectionHeader
                       icon={
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" strokeWidth="2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8766b8" strokeWidth="2">
                           <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
                         </svg>
                       }
@@ -1353,7 +1353,7 @@ export default function CeeveePage() {
                   <div className="p-6 rounded-2xl border border-white/10 bg-white/[0.02]">
                     <SectionHeader
                       icon={
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" strokeWidth="2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8766b8" strokeWidth="2">
                           <path d="M12 2L2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5" /><path d="M2 12l10 5 10-5" />
                         </svg>
                       }
@@ -1374,7 +1374,7 @@ export default function CeeveePage() {
                 <div className="p-6 rounded-2xl border border-white/10 bg-white/[0.02]">
                   <SectionHeader
                     icon={
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" strokeWidth="2">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8766b8" strokeWidth="2">
                         <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
                         <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
                       </svg>
@@ -1462,7 +1462,7 @@ export default function CeeveePage() {
                 <div className="p-6 rounded-2xl border border-white/10 bg-white/[0.02]">
                   <SectionHeader
                     icon={
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" strokeWidth="2">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8766b8" strokeWidth="2">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                         <circle cx="12" cy="7" r="4" />
                       </svg>
@@ -1537,7 +1537,7 @@ export default function CeeveePage() {
               <div className="space-y-6 animate-fade-in">
                 <SectionHeader
                   icon={
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" strokeWidth="2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8766b8" strokeWidth="2">
                       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                     </svg>
                   }
@@ -1548,7 +1548,7 @@ export default function CeeveePage() {
                 {report.conversationStarters.map((cs, i) => (
                   <div
                     key={i}
-                    className="p-6 rounded-2xl border border-white/10 bg-[#0b0c14] shadow-xl hover:border-blue-500/20 transition-all"
+                    className="p-6 rounded-2xl border border-white/10 bg-[#fbf6fc] shadow-xl hover:border-blue-500/20 transition-all"
                   >
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-3">
@@ -1577,13 +1577,13 @@ export default function CeeveePage() {
                     <div style={{
                       display: "flex", alignItems: "center", justifyContent: "center",
                       width: 24, height: 24, borderRadius: 6,
-                      background: "linear-gradient(135deg, #be123c, #f43f5e, #fb7185)",
+                      background: "linear-gradient(135deg, #934066, #bc6288, #cd7f9f)",
                     }}>
                       <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><polyline points="16 11 18 13 22 9" />
                       </svg>
                     </div>
-                    <span className="text-sm font-bold" style={{ background: "linear-gradient(135deg, #be123c, #f43f5e, #fb7185)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Next Step: Cara Buyer Persona</span>
+                    <span className="text-sm font-bold" style={{ background: "linear-gradient(135deg, #934066, #bc6288, #cd7f9f)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Next Step: Cara Buyer Persona</span>
                   </div>
                   <p className="text-xs mb-3" style={{ color: "var(--text-muted)" }}>
                     Build a buyer persona for this prospect and practice your pitch against an AI simulation before sending a real message.
@@ -1594,7 +1594,7 @@ export default function CeeveePage() {
                       router.push(url ? `/cara?tab=personas&profileUrl=${encodeURIComponent(url)}` : "/cara");
                     }}
                     className="group relative flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer overflow-hidden"
-                    style={{ background: "linear-gradient(135deg, #be123c, #f43f5e, #fb7185)", boxShadow: "0 4px 20px rgba(244,63,94,0.3)" }}
+                    style={{ background: "linear-gradient(135deg, #934066, #bc6288, #cd7f9f)", boxShadow: "0 4px 20px rgba(188, 98, 136, 0.3)" }}
                   >
                     <div className="absolute inset-0 bg-white/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="z-10 relative">
@@ -1613,7 +1613,7 @@ export default function CeeveePage() {
                 {report && (
                 <SectionHeader
                   icon={
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" strokeWidth="2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8766b8" strokeWidth="2">
                       <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
                       <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                     </svg>

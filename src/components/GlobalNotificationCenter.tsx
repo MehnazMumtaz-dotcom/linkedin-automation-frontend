@@ -117,11 +117,11 @@ export function GlobalNotificationCenter() {
       {/* Bell Button */}
       <button 
         onClick={toggleOpen}
-        className="relative w-9 h-9 flex items-center justify-center rounded-xl bg-[#0a0a0b]/40 border border-white/10 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300 hover:bg-white/5 hover:scale-105 hover:border-white/20 cursor-pointer text-white group"
+        className="relative w-9 h-9 flex items-center justify-center rounded-xl bg-[#ffffff]/40 border border-white/10 backdrop-blur-xl shadow-[0_8px_32px_rgba(103, 72, 138, 0.11)] transition-all duration-300 hover:bg-white/5 hover:scale-105 hover:border-white/20 cursor-pointer text-white group"
       >
         <Bell size={16} className={`transition-transform duration-300 group-hover:rotate-12 ${unreadCount > 0 ? "animate-pulse text-indigo-400" : "text-gray-400"}`} />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[8px] font-black text-white border-2 border-[#0a0a0b] shadow-[0_0_10px_rgba(239,68,68,0.5)]">
+          <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[8px] font-black text-white border-2 border-[#ffffff] shadow-[0_0_10px_rgba(196, 72, 106, 0.5)]">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -129,7 +129,7 @@ export function GlobalNotificationCenter() {
 
       {/* Notification Panel */}
       {isOpen && (
-        <div className="absolute top-12 right-0 w-[340px] max-h-[80vh] flex flex-col bg-[#0d0d0f]/95 backdrop-blur-2xl border border-white/[0.08] rounded-2xl shadow-[0_25px_50px_-12px_rgba(0,0,0,0.6)] overflow-hidden animate-in fade-in slide-in-from-top-3 duration-200">
+        <div className="absolute top-12 right-0 w-[340px] max-h-[80vh] flex flex-col bg-[#ffffff]/95 backdrop-blur-2xl border border-white/[0.08] rounded-2xl shadow-[0_25px_50px_-12px_rgba(103, 72, 138, 0.132)] overflow-hidden animate-in fade-in slide-in-from-top-3 duration-200">
           
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3.5 border-b border-white/[0.05] bg-white/[0.02]">

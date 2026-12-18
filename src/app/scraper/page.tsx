@@ -74,7 +74,7 @@ interface ProfileRun {
 
 const RUN_STYLE: Record<ProfileRunState, { label: string; className: string }> = {
   waiting: { label: "Waiting", className: "text-white/40" },
-  running: { label: "Scraping…", className: "text-[#00b4d8]" },
+  running: { label: "Scraping…", className: "text-[#9a74c0]" },
   done: { label: "Complete", className: "text-emerald-400" },
   warning: { label: "Finished", className: "text-amber-400" },
   failed: { label: "Failed", className: "text-red-400" },
@@ -639,10 +639,10 @@ function ScraperPageInner() {
       <div className="bg-mesh" />
 
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-white/5 bg-[#0a0b14]/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 border-b border-white/5 bg-[#fcf8fb]/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-y-3 px-4 sm:px-6 pr-16 sm:pr-20 py-4">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-linear-to-br from-[#0077B5] to-[#00b4d8]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-linear-to-br from-[#7a68b8] to-[#9a74c0]">
               <Linkedin size={18} fill="white" stroke="white" />
             </div>
             <div>
@@ -664,9 +664,9 @@ function ScraperPageInner() {
                 disabled={loading}
                 className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all cursor-pointer disabled:opacity-40 active:scale-95 shadow-sm border whitespace-nowrap"
                 style={{
-                  color: confirmClear ? "#f87171" : "rgba(255,255,255,0.5)",
-                  background: confirmClear ? "rgba(239,68,68,0.1)" : "rgba(255,255,255,0.05)",
-                  borderColor: confirmClear ? "rgba(239,68,68,0.2)" : "rgba(255,255,255,0.1)",
+                  color: confirmClear ? "#c4486a" : "rgba(58, 45, 77, 0.72)",
+                  background: confirmClear ? "rgba(196, 72, 106, 0.1)" : "rgba(58, 45, 77, 0.05)",
+                  borderColor: confirmClear ? "rgba(196, 72, 106, 0.2)" : "rgba(58, 45, 77, 0.1)",
                 }}
               >
                 {confirmClear ? (
@@ -688,7 +688,7 @@ function ScraperPageInner() {
             <button
               onClick={handleLogout}
               className="flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all hover:bg-white/10 active:scale-95 whitespace-nowrap"
-              style={{ color: "rgba(255,255,255,0.4)" }}
+              style={{ color: "rgba(58, 45, 77, 0.62)" }}
             >
               Logout
             </button>
@@ -762,7 +762,7 @@ function ScraperPageInner() {
                         type="button"
                         id="clean-urls-btn"
                         onClick={handleCleanUrls}
-                        className="underline text-[#00b4d8] hover:opacity-80"
+                        className="underline text-[#9a74c0] hover:opacity-80"
                       >
                         Clean up list (one valid link per line)
                       </button>
@@ -821,14 +821,14 @@ function ScraperPageInner() {
 
             {/* Progress indicator — real-time SSE */}
             {loading && currentProfile && (
-              <div className="glass-card p-5 animate-fade-in border border-[#00b4d8]/20 shadow-[0_0_30px_rgba(0,180,216,0.1)]">
+              <div className="glass-card p-5 animate-fade-in border border-[#9a74c0]/20 shadow-[0_0_30px_rgba(154, 116, 192, 0.1)]">
                 <div className="flex items-start gap-4 mb-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#00b4d8]/10 text-[#00b4d8] shadow-inner mb-2 lg:mb-0">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#9a74c0]/10 text-[#9a74c0] shadow-inner mb-2 lg:mb-0">
                     <Activity size={20} strokeWidth={2.5} />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-bold bg-linear-to-r from-[#0077B5] to-[#00b4d8] bg-clip-text text-transparent">
+                      <h3 className="text-sm font-bold bg-linear-to-r from-[#7a68b8] to-[#9a74c0] bg-clip-text text-transparent">
                         Scraping Profile {progress.current} of {progress.total}
                       </h3>
                       <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-white/5 text-white/70">
@@ -847,7 +847,7 @@ function ScraperPageInner() {
                 {/* Live Status */}
                 <div className="mb-4 px-1">
                   <div className="flex items-center gap-3 text-sm">
-                    <div className="spinner h-4 w-4 shrink-0" style={{ borderLeftColor: '#00b4d8', borderWidth: '2px' }} />
+                    <div className="spinner h-4 w-4 shrink-0" style={{ borderLeftColor: '#9a74c0', borderWidth: '2px' }} />
                     <div className="flex-1 min-w-0">
                       <span className="text-white font-medium">
                         {stageLabels[liveStage] || liveStage || "Starting..."}
@@ -856,7 +856,7 @@ function ScraperPageInner() {
                         <p className="text-xs text-white/50 truncate mt-0.5">{liveDetail}</p>
                       )}
                     </div>
-                    <span className="text-xs font-mono font-bold text-[#00b4d8]">
+                    <span className="text-xs font-mono font-bold text-[#9a74c0]">
                       {livePct}%
                     </span>
                   </div>
@@ -865,7 +865,7 @@ function ScraperPageInner() {
                 {/* Progress bar */}
                 <div className="h-1.5 rounded-full bg-white/5 overflow-hidden ring-1 ring-white/10 mb-4">
                   <div
-                    className="h-full rounded-full bg-linear-to-r from-[#0077B5] to-[#00b4d8] transition-all duration-700 ease-out relative"
+                    className="h-full rounded-full bg-linear-to-r from-[#7a68b8] to-[#9a74c0] transition-all duration-700 ease-out relative"
                     style={{
                       width: `${Math.max(3, livePct)}%`,
                     }}
@@ -879,17 +879,17 @@ function ScraperPageInner() {
                   onClick={handleCancel}
                   className="w-full flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-medium transition-all cursor-pointer border"
                   style={{
-                    background: "rgba(239,68,68,0.05)",
-                    borderColor: "rgba(239,68,68,0.2)",
-                    color: "#f87171",
+                    background: "rgba(196, 72, 106, 0.05)",
+                    borderColor: "rgba(196, 72, 106, 0.2)",
+                    color: "#c4486a",
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.background = "rgba(239,68,68,0.1)";
-                    e.currentTarget.style.borderColor = "rgba(239,68,68,0.4)";
+                    e.currentTarget.style.background = "rgba(196, 72, 106, 0.1)";
+                    e.currentTarget.style.borderColor = "rgba(196, 72, 106, 0.4)";
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.background = "rgba(239,68,68,0.05)";
-                    e.currentTarget.style.borderColor = "rgba(239,68,68,0.2)";
+                    e.currentTarget.style.background = "rgba(196, 72, 106, 0.05)";
+                    e.currentTarget.style.borderColor = "rgba(196, 72, 106, 0.2)";
                   }}
                 >
                   Cancel Scraping
@@ -948,9 +948,9 @@ function ScraperPageInner() {
                   onClick={handleClearData}
                   className="mt-3 w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium transition-all cursor-pointer"
                   style={{
-                    background: confirmClear ? "rgba(239,68,68,0.08)" : "rgba(255,255,255,0.03)",
-                    border: confirmClear ? "1px solid rgba(239,68,68,0.3)" : "1px solid rgba(255,255,255,0.07)",
-                    color: confirmClear ? "#f87171" : "var(--text-muted)",
+                    background: confirmClear ? "rgba(196, 72, 106, 0.08)" : "rgba(58, 45, 77, 0.03)",
+                    border: confirmClear ? "1px solid rgba(196, 72, 106, 0.3)" : "1px solid rgba(58, 45, 77, 0.07)",
+                    color: confirmClear ? "#c4486a" : "var(--text-muted)",
                   }}
                 >
                   {confirmClear ? (
@@ -972,11 +972,11 @@ function ScraperPageInner() {
                     <div style={{
                       display: "flex", alignItems: "center", justifyContent: "center",
                       width: 24, height: 24, borderRadius: 6,
-                      background: "linear-gradient(135deg, #0369a1, #0ea5e9, #38bdf8)",
+                      background: "linear-gradient(135deg, #684a98, #8766b8, #a283cc)",
                     }}>
                       <Zap size={12} strokeWidth={2.5} />
                     </div>
-                    <span className="text-sm font-bold" style={{ background: "linear-gradient(135deg, #0369a1, #0ea5e9, #38bdf8)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Next Step: Ceevee Prospect Report</span>
+                    <span className="text-sm font-bold" style={{ background: "linear-gradient(135deg, #684a98, #8766b8, #a283cc)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Next Step: Ceevee Prospect Report</span>
                   </div>
                   <p className="text-xs mb-3" style={{ color: "var(--text-muted)" }}>
                     Turn {formatDisplayName(results[0].profile.name)}&apos;s profile and {results[0].posts.length} posts into a structured research report with conversation starters.
@@ -990,7 +990,7 @@ function ScraperPageInner() {
                       });
                       router.push("/ceevee");
                     }}
-                    className="group relative flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#0369a1] via-[#0ea5e9] to-[#38bdf8] px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sky-500/40 active:translate-y-0 cursor-pointer overflow-hidden"
+                    className="group relative flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#684a98] via-[#8766b8] to-[#a283cc] px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sky-500/40 active:translate-y-0 cursor-pointer overflow-hidden"
                   >
                     <div className="absolute inset-0 bg-white/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                     <Zap size={16} fill="currentColor" />
@@ -1013,7 +1013,7 @@ function ScraperPageInner() {
                 <div className="text-center">
                   <div
                     className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl"
-                    style={{ background: "rgba(255,255,255,0.03)" }}
+                    style={{ background: "rgba(58, 45, 77, 0.03)" }}
                   >
 
                     <svg
@@ -1060,7 +1060,7 @@ function ScraperPageInner() {
                     <div className="flex items-start justify-between">
                       <div>
                         <div className="flex items-center gap-2">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#0077B5] to-[#00b4d8] text-sm font-bold text-white">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#7a68b8] to-[#9a74c0] text-sm font-bold text-white">
                              {formatDisplayName(result.profile.name)
                                .split(" ")
                                .map((n: string) => n[0])
@@ -1173,7 +1173,7 @@ function ScraperPageInner() {
                                     href={getPostLink(post.postUrl)!}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-[#00a0dc] hover:underline text-xs"
+                                    className="text-[#8b72c2] hover:underline text-xs"
                                   >
                                     View →
                                   </a>

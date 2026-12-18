@@ -32,8 +32,8 @@ export const BOTS: {
     desc: "LinkedIn Profile & Posts Data",
     path: "/scraper",
     icon: Linkedin,
-    color: "#00b4d8",
-    bg: "rgba(0,180,216,0.1)",
+    color: "#9a74c0",
+    bg: "rgba(154, 116, 192, 0.1)",
   },
   {
     id: "ceevee",
@@ -41,8 +41,8 @@ export const BOTS: {
     desc: "Prospect Intelligence & Research",
     path: "/ceevee",
     icon: Search,
-    color: "#0ea5e9",
-    bg: "rgba(14,165,233,0.1)",
+    color: "#8766b8",
+    bg: "rgba(135, 102, 184, 0.1)",
   },
   {
     id: "cara",
@@ -50,8 +50,8 @@ export const BOTS: {
     desc: "Buyer Persona & Pitch Simulation",
     path: "/cara",
     icon: UserCheck,
-    color: "#f43f5e",
-    bg: "rgba(244,63,94,0.1)",
+    color: "#bc6288",
+    bg: "rgba(188, 98, 136, 0.1)",
   },
   {
     id: "cindy",
@@ -59,8 +59,8 @@ export const BOTS: {
     desc: "Inbox, Follow-ups & Escalations",
     path: "/cindy",
     icon: Headphones,
-    color: "#10b981",
-    bg: "rgba(16,185,129,0.1)",
+    color: "#9c5f9f",
+    bg: "rgba(156, 95, 159, 0.1)",
   },
 ];
 
@@ -98,8 +98,8 @@ export function BotSwitcher({ currentBotId }: { currentBotId: string }) {
         onClick={() => setOpen(!open)}
         className="flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer border hover:bg-white/5"
         style={{
-          background: "rgba(0,0,0,0.6)",
-          borderColor: currentBot ? currentBot.color : "rgba(255,255,255,0.1)",
+          background: "rgba(255, 255, 255, 0.94)",
+          borderColor: currentBot ? currentBot.color : "rgba(58, 45, 77, 0.1)",
         }}
       >
         <LayoutGrid size={16} className="text-gray-400" />
@@ -111,8 +111,8 @@ export function BotSwitcher({ currentBotId }: { currentBotId: string }) {
         <div
           className="absolute top-full left-0 mt-2 w-[320px] rounded-2xl border shadow-2xl p-2 z-50 animate-fade-in"
           style={{
-            background: "rgba(12,14,20,0.95)",
-            borderColor: currentBot ? `${currentBot.color}40` : "rgba(255,255,255,0.1)",
+            background: "rgba(255, 255, 255, 0.95)",
+            borderColor: currentBot ? `${currentBot.color}40` : "rgba(58, 45, 77, 0.1)",
             backdropFilter: "blur(24px)",
           }}
         >
@@ -157,14 +157,14 @@ export function BotSwitcher({ currentBotId }: { currentBotId: string }) {
                   background: currentBotId === bot.id ? bot.bg : "transparent",
                   borderColor:
                     currentBotId === bot.id
-                      ? "rgba(255,255,255,0.1)"
+                      ? "rgba(58, 45, 77, 0.1)"
                       : "transparent",
                 }}
               >
                 <div
                   className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 shadow-lg"
                   style={{
-                    background: `linear-gradient(135deg, ${bot.color}, #1e293b)`,
+                    background: `linear-gradient(135deg, ${bot.color}, #8a72bf)`,
                   }}
                 >
                   <bot.icon size={18} color="white" strokeWidth={2.5} />

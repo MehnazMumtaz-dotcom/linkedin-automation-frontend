@@ -59,7 +59,7 @@ function SessionStatus({ onExpiredChange }: { onExpiredChange: (expired: boolean
         onClick={() => router.push("/")}
         title="LinkedIn rejected the saved session — refresh it with the extension (Replace in DB) or paste new cookies"
         className="hidden sm:flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg border cursor-pointer transition-colors hover:bg-red-500/15"
-        style={{ background: "rgba(239,68,68,0.08)", borderColor: "rgba(239,68,68,0.3)", color: "#f87171" }}
+        style={{ background: "rgba(196, 72, 106, 0.08)", borderColor: "rgba(196, 72, 106, 0.3)", color: "#c4486a" }}
       >
         <ShieldAlert size={16} />
         <span className="font-semibold">Session Expired — reconnect</span>
@@ -71,7 +71,7 @@ function SessionStatus({ onExpiredChange }: { onExpiredChange: (expired: boolean
     return (
       <div
         className="hidden sm:flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg border"
-        style={{ background: "rgba(148,163,184,0.08)", borderColor: "rgba(148,163,184,0.2)", color: "#cbd5e1" }}
+        style={{ background: "rgba(108, 94, 128, 0.08)", borderColor: "rgba(108, 94, 128, 0.2)", color: "#4e3f63" }}
       >
         <ShieldAlert size={16} />
         <span className="font-semibold">Checking session</span>
@@ -82,7 +82,7 @@ function SessionStatus({ onExpiredChange }: { onExpiredChange: (expired: boolean
   return (
     <div
       className="hidden sm:flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg border"
-      style={{ background: "rgba(52,211,153,0.08)", borderColor: "rgba(52,211,153,0.2)", color: "#34d399" }}
+      style={{ background: "rgba(176, 117, 176, 0.08)", borderColor: "rgba(176, 117, 176, 0.2)", color: "#b075b0" }}
     >
       <ShieldCheck size={16} />
       <span className="font-semibold">Session Connected</span>

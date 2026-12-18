@@ -13,7 +13,7 @@ function Avatar({ name, pictureUrl, size }: { name?: string; pictureUrl?: string
   return (
     <span
       className="relative rounded-full flex items-center justify-center font-bold text-white overflow-hidden shrink-0"
-      style={{ ...style, background: name ? "linear-gradient(135deg,#0a66c2,#004182)" : "rgba(255,255,255,0.08)" }}
+      style={{ ...style, background: name ? "linear-gradient(135deg,#7a68b8,#5a4b92)" : "rgba(58, 45, 77, 0.08)" }}
     >
       {name ? initials(name) : <UserRound size={Math.round(size * 0.55)} className="text-gray-400" />}
       {pictureUrl && !broken && (
@@ -86,7 +86,7 @@ export function AccountMenu({ expired }: { expired: boolean }) {
 
   const name = account?.name || (connected ? "LinkedIn account (name unknown)" : "No account");
   const live = connected && !expired;
-  const dot = loading ? "#94a3b8" : live ? "#34d399" : "#f87171";
+  const dot = loading ? "#6c5e80" : live ? "#b075b0" : "#c4486a";
   const statusLabel = loading ? "Checking…" : !connected ? "Not connected" : expired ? "Session expired" : "Connected";
 
   return (
@@ -100,13 +100,13 @@ export function AccountMenu({ expired }: { expired: boolean }) {
         title={`${name} — ${statusLabel}`}
         onClick={() => setOpen((v) => !v)}
         className="relative flex items-center gap-2 rounded-full p-0.5 pr-0.5 sm:pr-3 border transition-colors cursor-pointer hover:bg-white/5"
-        style={{ borderColor: "rgba(255,255,255,0.1)", background: "rgba(255,255,255,0.03)" }}
+        style={{ borderColor: "rgba(58, 45, 77, 0.1)", background: "rgba(58, 45, 77, 0.03)" }}
       >
         <span className="relative">
           <Avatar name={account?.name} pictureUrl={account?.pictureUrl} size={30} />
           <span
             className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full"
-            style={{ background: dot, boxShadow: "0 0 0 2px #080910" }}
+            style={{ background: dot, boxShadow: "0 0 0 2px #fcf8fb" }}
           />
         </span>
         <span className="hidden sm:block max-w-[120px] truncate text-xs font-semibold text-gray-200">
@@ -119,9 +119,9 @@ export function AccountMenu({ expired }: { expired: boolean }) {
           role="dialog"
           aria-label="Connected LinkedIn account"
           className="absolute right-0 top-full mt-2 w-[320px] max-w-[calc(100vw-2rem)] rounded-2xl border shadow-2xl z-[60] overflow-hidden animate-fade-in"
-          style={{ background: "#0d0e18", borderColor: "rgba(255,255,255,0.1)" }}
+          style={{ background: "#ffffff", borderColor: "rgba(58, 45, 77, 0.1)" }}
         >
-          <div className="p-4 flex items-start gap-3 border-b" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+          <div className="p-4 flex items-start gap-3 border-b" style={{ borderColor: "rgba(58, 45, 77, 0.06)" }}>
             <Avatar name={account?.name} pictureUrl={account?.pictureUrl} size={48} />
             <div className="min-w-0 flex-1">
               <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Connected LinkedIn account</p>
@@ -135,7 +135,7 @@ export function AccountMenu({ expired }: { expired: boolean }) {
                   href={account.profileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#70b5f9] hover:underline"
+                  className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#6f6ab5] hover:underline"
                 >
                   {account.publicIdentifier ? `linkedin.com/in/${account.publicIdentifier}` : "View LinkedIn profile"} <ExternalLink size={11} />
                 </a>
@@ -168,8 +168,8 @@ export function AccountMenu({ expired }: { expired: boolean }) {
               </div>
             )}
             {connected && !account && !loading && !browserMismatch && (
-              <div className="rounded-lg px-3 py-2.5 space-y-2" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
-                <p className="flex items-start gap-2 text-[11px] leading-relaxed" style={{ color: issue === "extension-outdated" ? "#fbbf24" : "#9ca3af" }}>
+              <div className="rounded-lg px-3 py-2.5 space-y-2" style={{ background: "rgba(58, 45, 77, 0.03)", border: "1px solid rgba(58, 45, 77, 0.06)" }}>
+                <p className="flex items-start gap-2 text-[11px] leading-relaxed" style={{ color: issue === "extension-outdated" ? "#a86f1c" : "#6c5e80" }}>
                   {issue === "extension-outdated" && <AlertTriangle size={13} className="shrink-0 mt-0.5" />}
                   {issueText(issue)}
                 </p>
@@ -177,14 +177,14 @@ export function AccountMenu({ expired }: { expired: boolean }) {
                   type="button"
                   onClick={() => void retry()}
                   disabled={retrying}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#70b5f9] hover:underline disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#6f6ab5] hover:underline disabled:opacity-60 cursor-pointer"
                 >
                   <RefreshCw size={11} className={retrying ? "animate-spin" : ""} /> {retrying ? "Checking…" : "Retry"}
                 </button>
               </div>
             )}
             {browserMismatch && (
-              <p className="flex items-start gap-2 rounded-lg px-3 py-2 text-[11px] leading-relaxed" style={{ background: "rgba(245,158,11,0.08)", color: "#fbbf24" }}>
+              <p className="flex items-start gap-2 rounded-lg px-3 py-2 text-[11px] leading-relaxed" style={{ background: "rgba(176, 118, 31, 0.08)", color: "#a86f1c" }}>
                 <AlertTriangle size={13} className="shrink-0 mt-0.5" />
                 This Chrome is logged in to a different LinkedIn account than the one saved for the bots. Press “Replace in DB” in the extension if you want the bots to use this account.
               </p>

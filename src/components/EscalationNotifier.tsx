@@ -149,8 +149,8 @@ export function EscalationNotifier() {
         left: 0,
         right: 0,
         zIndex: 9999,
-        background: "rgba(15, 10, 10, 0.97)",
-        borderTop: "1px solid rgba(239,68,68,0.4)",
+        background: "rgba(253, 240, 243, 0.97)",
+        borderTop: "1px solid rgba(196, 72, 106, 0.4)",
         padding: "10px 16px",
         display: "flex",
         alignItems: "center",
@@ -163,7 +163,7 @@ export function EscalationNotifier() {
       {/* Badge count */}
       <span
         style={{
-          color: "#f87171",
+          color: "#c4486a",
           fontWeight: 700,
           fontSize: "12px",
           letterSpacing: "0.05em",
@@ -176,7 +176,7 @@ export function EscalationNotifier() {
       >
         <span
           style={{
-            background: "#ef4444",
+            background: "#c4486a",
             color: "#fff",
             borderRadius: "9999px",
             fontSize: "10px",
@@ -205,20 +205,20 @@ export function EscalationNotifier() {
               gap: "6px",
               padding: "4px 12px",
               borderRadius: "6px",
-              background: "rgba(239,68,68,0.12)",
-              border: "1px solid rgba(239,68,68,0.35)",
-              color: "#fca5a5",
+              background: "rgba(196, 72, 106, 0.12)",
+              border: "1px solid rgba(196, 72, 106, 0.35)",
+              color: "#ad3657",
               fontSize: "12px",
               fontWeight: 600,
               textDecoration: "none",
             }}
             onMouseEnter={(e) =>
               ((e.currentTarget as HTMLAnchorElement).style.background =
-                "rgba(239,68,68,0.22)")
+                "rgba(196, 72, 106, 0.22)")
             }
             onMouseLeave={(e) =>
               ((e.currentTarget as HTMLAnchorElement).style.background =
-                "rgba(239,68,68,0.12)")
+                "rgba(196, 72, 106, 0.12)")
             }
           >
             {s.platform} — re-authenticate →
@@ -231,7 +231,7 @@ export function EscalationNotifier() {
         style={{
           background: "none",
           border: "none",
-          color: "#6b7280",
+          color: "#82749a",
           cursor: "pointer",
           fontSize: "18px",
           lineHeight: 1,

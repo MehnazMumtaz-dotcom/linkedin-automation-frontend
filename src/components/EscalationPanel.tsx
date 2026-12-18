@@ -39,26 +39,26 @@ function ConfirmDialog({ open, title, message, confirmLabel = "Delete", onConfir
   return (
     <div
       className="fixed inset-0 z-[999] flex items-center justify-center p-4"
-      style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(6px)" }}
+      style={{ background: "rgba(76, 58, 102, 0.34)", backdropFilter: "blur(6px)" }}
       onClick={onCancel}
     >
       <div
         className="relative w-full max-w-md rounded-2xl border shadow-2xl animate-in fade-in zoom-in-95 duration-200"
         style={{
-          background: "linear-gradient(135deg, #12131e, #0e0f1a)",
-          borderColor: "rgba(255,255,255,0.1)",
-          boxShadow: "0 25px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05)",
+          background: "linear-gradient(135deg, #ffffff, #fbf6fc)",
+          borderColor: "rgba(58, 45, 77, 0.1)",
+          boxShadow: "0 25px 60px rgba(103, 72, 138, 0.132), 0 0 0 1px rgba(58, 45, 77, 0.05)",
         }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top accent bar */}
-        <div className="absolute top-0 left-6 right-6 h-[1px]" style={{ background: "linear-gradient(90deg, transparent, rgba(239,68,68,0.5), transparent)" }} />
+        <div className="absolute top-0 left-6 right-6 h-[1px]" style={{ background: "linear-gradient(90deg, transparent, rgba(196, 72, 106, 0.5), transparent)" }} />
 
         <div className="p-6">
           {/* Icon + Title */}
           <div className="flex items-start gap-4 mb-4">
             <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-lg"
-              style={{ background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.25)" }}>
+              style={{ background: "rgba(196, 72, 106, 0.12)", border: "1px solid rgba(196, 72, 106, 0.25)" }}>
               <Trash2 size={20} className="text-red-400" />
             </div>
             <div className="flex-1 min-w-0 pt-0.5">
@@ -87,7 +87,7 @@ function ConfirmDialog({ open, title, message, confirmLabel = "Delete", onConfir
             <button
               onClick={onConfirm}
               className="px-5 py-2 rounded-xl text-sm font-bold text-white flex items-center gap-2 hover:opacity-90 active:scale-95 transition-all shadow-lg"
-              style={{ background: "linear-gradient(135deg, #ef4444, #b91c1c)", boxShadow: "0 4px 16px rgba(239,68,68,0.3)" }}
+              style={{ background: "linear-gradient(135deg, #c4486a, #96294a)", boxShadow: "0 4px 16px rgba(196, 72, 106, 0.3)" }}
             >
               <Trash2 size={14} />
               {confirmLabel}
@@ -117,8 +117,8 @@ export function EscalationPanel({ botId, accentColor }: Props) {
     onConfirm: () => void;
   }>({ open: false, title: "", message: "", confirmLabel: "Delete", onConfirm: () => {} });
 
-  const cardBg = "rgba(255,255,255,0.04)";
-  const borderColor = "rgba(255,255,255,0.08)";
+  const cardBg = "rgba(58, 45, 77, 0.04)";
+  const borderColor = "rgba(58, 45, 77, 0.08)";
   const accentAlpha = accentColor + "22";
 
   const load = useCallback(async () => {
@@ -198,9 +198,9 @@ export function EscalationPanel({ botId, accentColor }: Props) {
   };
 
   const statusColor: Record<string, string> = {
-    pending: "#f59e0b",
-    reminded: "#ec4899",
-    resolved: "#10b981",
+    pending: "#b0761f",
+    reminded: "#c2628f",
+    resolved: "#9c5f9f",
   };
 
   const statusIcon: Record<string, React.ReactNode> = {
@@ -227,13 +227,13 @@ export function EscalationPanel({ botId, accentColor }: Props) {
         {/* Header */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <AlertTriangle size={18} color="#f59e0b" />
-            <span style={{ color: "rgba(255,255,255,0.9)", fontWeight: 600, fontSize: 15 }}>
+            <AlertTriangle size={18} color="#b0761f" />
+            <span style={{ color: "rgba(58, 45, 77, 0.9)", fontWeight: 600, fontSize: 15 }}>
               Escalations
             </span>
             {pending > 0 && (
               <span style={{
-                background: "rgba(245,158,11,0.2)", color: "#f59e0b",
+                background: "rgba(176, 118, 31, 0.2)", color: "#b0761f",
                 fontSize: 11, fontWeight: 700, borderRadius: 20, padding: "2px 8px",
               }}>{pending} need attention</span>
             )}
@@ -243,9 +243,9 @@ export function EscalationPanel({ botId, accentColor }: Props) {
               onClick={load}
               disabled={loading}
               style={{
-                background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)",
+                background: "rgba(58, 45, 77, 0.05)", border: "1px solid rgba(58, 45, 77, 0.1)",
                 borderRadius: 8, padding: "6px 10px", cursor: "pointer",
-                color: "rgba(255,255,255,0.5)", display: "flex", alignItems: "center", gap: 6,
+                color: "rgba(58, 45, 77, 0.72)", display: "flex", alignItems: "center", gap: 6,
               }}
             >
               <RefreshCw size={13} style={{ animation: loading ? "spin 1s linear infinite" : "none" }} />
@@ -257,9 +257,9 @@ export function EscalationPanel({ botId, accentColor }: Props) {
                 onClick={deleteAllResolved}
                 disabled={deleting}
                 style={{
-                  background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)",
+                  background: "rgba(196, 72, 106, 0.08)", border: "1px solid rgba(196, 72, 106, 0.2)",
                   borderRadius: 8, padding: "6px 10px", cursor: "pointer",
-                  color: "#ef4444", fontSize: 12, fontWeight: 600,
+                  color: "#c4486a", fontSize: 12, fontWeight: 600,
                   display: "flex", alignItems: "center", gap: 6,
                 }}
               >
@@ -272,8 +272,8 @@ export function EscalationPanel({ botId, accentColor }: Props) {
 
         {/* Info box */}
         <div style={{
-          background: "rgba(245,158,11,0.06)", border: "1px solid rgba(245,158,11,0.15)",
-          borderRadius: 12, padding: "12px 16px", fontSize: 12, color: "rgba(255,255,255,0.5)",
+          background: "rgba(176, 118, 31, 0.06)", border: "1px solid rgba(176, 118, 31, 0.15)",
+          borderRadius: 12, padding: "12px 16px", fontSize: 12, color: "rgba(58, 45, 77, 0.72)",
           lineHeight: 1.6,
         }}>
           Escalations are created when the bot cannot confidently answer from the knowledge base.
@@ -288,19 +288,19 @@ export function EscalationPanel({ botId, accentColor }: Props) {
               key={f}
               onClick={() => setFilter(f)}
               style={{
-                background: filter === f ? accentAlpha : "rgba(255,255,255,0.04)",
-                border: `1px solid ${filter === f ? accentColor + "44" : "rgba(255,255,255,0.08)"}`,
+                background: filter === f ? accentAlpha : "rgba(58, 45, 77, 0.04)",
+                border: `1px solid ${filter === f ? accentColor + "44" : "rgba(58, 45, 77, 0.08)"}`,
                 borderRadius: 8, padding: "5px 12px", cursor: "pointer",
-                color: filter === f ? accentColor : "rgba(255,255,255,0.4)",
+                color: filter === f ? accentColor : "rgba(58, 45, 77, 0.62)",
                 fontSize: 12, fontWeight: 600, textTransform: "capitalize",
                 display: "flex", alignItems: "center", gap: 6,
               }}
             >
               {f === "pending" ? "Action Needed" : f}
               <span style={{
-                background: filter === f ? accentColor + "33" : "rgba(255,255,255,0.06)",
+                background: filter === f ? accentColor + "33" : "rgba(58, 45, 77, 0.06)",
                 fontSize: 10, padding: "1px 6px", borderRadius: 4,
-                color: filter === f ? accentColor : "rgba(255,255,255,0.3)"
+                color: filter === f ? accentColor : "rgba(58, 45, 77, 0.52)"
               }}>{counts[f] || 0}</span>
             </button>
           ))}
@@ -308,14 +308,14 @@ export function EscalationPanel({ botId, accentColor }: Props) {
 
         {/* Escalation list */}
         {loading && escalations.length === 0 ? (
-          <div style={{ textAlign: "center", color: "rgba(255,255,255,0.3)", padding: 30, fontSize: 13 }}>
+          <div style={{ textAlign: "center", color: "rgba(58, 45, 77, 0.52)", padding: 30, fontSize: 13 }}>
             Loading...
           </div>
         ) : escalations.length === 0 ? (
           <div style={{
             background: cardBg, border: `1px dashed ${borderColor}`,
             borderRadius: 14, padding: 30, textAlign: "center",
-            color: "rgba(255,255,255,0.25)", fontSize: 13,
+            color: "rgba(58, 45, 77, 0.47)", fontSize: 13,
           }}>
             {filter === "pending" ? "No pending escalations. Bots are handling everything." : "No escalations found."}
           </div>
@@ -324,15 +324,15 @@ export function EscalationPanel({ botId, accentColor }: Props) {
             {escalations.map((esc) => (
               <div key={esc.id} style={{
                 background: esc.status === "pending"
-                  ? "rgba(245,158,11,0.04)"
+                  ? "rgba(176, 118, 31, 0.04)"
                   : esc.status === "reminded"
-                  ? "rgba(236,72,153,0.04)"
+                  ? "rgba(194, 98, 143, 0.04)"
                   : cardBg,
                 border: `1px solid ${
                   esc.status === "pending"
-                    ? "rgba(245,158,11,0.15)"
+                    ? "rgba(176, 118, 31, 0.15)"
                     : esc.status === "reminded"
-                    ? "rgba(236,72,153,0.15)"
+                    ? "rgba(194, 98, 143, 0.15)"
                     : borderColor
                 }`,
                 borderRadius: 12, padding: 16,
@@ -342,16 +342,16 @@ export function EscalationPanel({ botId, accentColor }: Props) {
                     {/* Sender + status */}
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
                       <div style={{
-                        background: "rgba(255,255,255,0.08)", borderRadius: "50%",
+                        background: "rgba(58, 45, 77, 0.08)", borderRadius: "50%",
                         width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center",
                         flexShrink: 0,
                       }}>
-                        <User size={13} color="rgba(255,255,255,0.5)" />
+                        <User size={13} color="rgba(58, 45, 77, 0.72)" />
                       </div>
-                      <span style={{ color: "rgba(255,255,255,0.85)", fontWeight: 600, fontSize: 13 }}>
+                      <span style={{ color: "rgba(58, 45, 77, 0.85)", fontWeight: 600, fontSize: 13 }}>
                         {esc.senderName}
                         {esc.senderUsername && esc.senderUsername !== esc.senderName && (
-                          <span style={{ color: "rgba(255,255,255,0.35)", fontWeight: 400, marginLeft: 4 }}>
+                          <span style={{ color: "rgba(58, 45, 77, 0.57)", fontWeight: 400, marginLeft: 4 }}>
                             @{esc.senderUsername}
                           </span>
                         )}
@@ -366,32 +366,32 @@ export function EscalationPanel({ botId, accentColor }: Props) {
                         {statusIcon[esc.status]}
                         {esc.status}
                       </span>
-                      <span style={{ color: "rgba(255,255,255,0.25)", fontSize: 11 }}>
+                      <span style={{ color: "rgba(58, 45, 77, 0.47)", fontSize: 11 }}>
                         {esc.platform} · {new Date(esc.createdAt).toLocaleString()}
                       </span>
                     </div>
 
                     {/* Last message */}
                     <div style={{
-                      background: "rgba(255,255,255,0.04)", borderRadius: 8,
+                      background: "rgba(58, 45, 77, 0.04)", borderRadius: 8,
                       padding: "8px 12px", marginBottom: 8,
-                      color: "rgba(255,255,255,0.55)", fontSize: 12, lineHeight: 1.5,
-                      borderLeft: "2px solid rgba(255,255,255,0.1)",
+                      color: "rgba(58, 45, 77, 0.77)", fontSize: 12, lineHeight: 1.5,
+                      borderLeft: "2px solid rgba(58, 45, 77, 0.1)",
                     }}>
-                      <span style={{ color: "rgba(255,255,255,0.25)", fontSize: 10, fontWeight: 600, display: "block", marginBottom: 3 }}>
+                      <span style={{ color: "rgba(58, 45, 77, 0.47)", fontSize: 10, fontWeight: 600, display: "block", marginBottom: 3 }}>
                         LAST MESSAGE
                       </span>
                       <span style={{ whiteSpace: "pre-line" }}>{esc.lastMessage.length > 600 ? esc.lastMessage.slice(0, 600) + "..." : esc.lastMessage}</span>
                     </div>
 
                     {/* Reason */}
-                    <div style={{ color: "rgba(245,158,11,0.7)", fontSize: 11, display: "flex", alignItems: "center", gap: 5 }}>
+                    <div style={{ color: "rgba(176, 118, 31, 0.7)", fontSize: 11, display: "flex", alignItems: "center", gap: 5 }}>
                       <AlertTriangle size={10} />
                       <span>Reason: {esc.reason}</span>
                     </div>
 
                     {esc.reminderSentAt && (
-                      <div style={{ color: "rgba(236,72,153,0.6)", fontSize: 11, marginTop: 4, display: "flex", alignItems: "center", gap: 5 }}>
+                      <div style={{ color: "rgba(194, 98, 143, 0.6)", fontSize: 11, marginTop: 4, display: "flex", alignItems: "center", gap: 5 }}>
                         <Bell size={10} />
                         <span>Reminder sent at {new Date(esc.reminderSentAt).toLocaleString()}</span>
                       </div>
@@ -405,21 +405,21 @@ export function EscalationPanel({ botId, accentColor }: Props) {
                         onClick={() => resolve(esc.id)}
                         className="group"
                         style={{
-                          background: "rgba(59,130,246,0.08)", 
-                          border: "1px solid rgba(59,130,246,0.2)",
+                          background: "rgba(111, 116, 189, 0.08)", 
+                          border: "1px solid rgba(111, 116, 189, 0.2)",
                           borderRadius: 8, padding: "6px 12px", cursor: "pointer",
-                          color: "#60a5fa", fontSize: 12, fontWeight: 600,
+                          color: "#6f6ab5", fontSize: 12, fontWeight: 600,
                           display: "flex", alignItems: "center", gap: 6, flexShrink: 0,
                           whiteSpace: "nowrap",
                           transition: "all 0.2s",
                         }}
                         onMouseEnter={(e) => {
-                          e.currentTarget.style.background = "rgba(59,130,246,0.15)";
-                          e.currentTarget.style.borderColor = "rgba(59,130,246,0.4)";
+                          e.currentTarget.style.background = "rgba(111, 116, 189, 0.15)";
+                          e.currentTarget.style.borderColor = "rgba(111, 116, 189, 0.4)";
                         }}
                         onMouseLeave={(e) => {
-                          e.currentTarget.style.background = "rgba(59,130,246,0.08)";
-                          e.currentTarget.style.borderColor = "rgba(59,130,246,0.2)";
+                          e.currentTarget.style.background = "rgba(111, 116, 189, 0.08)";
+                          e.currentTarget.style.borderColor = "rgba(111, 116, 189, 0.2)";
                         }}
                       >
                         <span>Solve Escalation</span>
@@ -429,9 +429,9 @@ export function EscalationPanel({ botId, accentColor }: Props) {
                       <button
                         onClick={() => deleteEscalation(esc.id)}
                         style={{
-                          background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)",
+                          background: "rgba(196, 72, 106, 0.08)", border: "1px solid rgba(196, 72, 106, 0.2)",
                           borderRadius: 8, padding: "6px 12px", cursor: "pointer",
-                          color: "#ef4444", fontSize: 12, fontWeight: 600,
+                          color: "#c4486a", fontSize: 12, fontWeight: 600,
                           display: "flex", alignItems: "center", gap: 5, flexShrink: 0,
                         }}
                       >

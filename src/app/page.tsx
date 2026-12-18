@@ -85,7 +85,7 @@ export default function AuthPage() {
 
         {/* Logo */}
         <div className="mb-8 text-center animate-fade-in">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br from-[#0077B5] to-[#00b4d8] shadow-lg shadow-[#0077B5]/30">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br from-[#7a68b8] to-[#9a74c0] shadow-lg shadow-[#7a68b8]/30">
             <Linkedin size={32} fill="white" stroke="white" />
           </div>
           <h1 className="text-3xl font-bold tracking-tight">LinkedIn Scraper</h1>
@@ -99,8 +99,8 @@ export default function AuthPage() {
           <div className="linkedin-accent" />
           <h2 className="mb-1 text-lg font-semibold">Paste your LinkedIn Cookie header</h2>
           <p className="mb-5 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-            LinkedIn requires your <em>full</em> session cookie string (not just <code className="rounded bg-white/5 px-1.5 py-0.5 text-xs font-mono text-[#00a0dc]">li_at</code>).
-            Copy the entire <code className="rounded bg-white/5 px-1.5 py-0.5 text-xs font-mono text-[#00a0dc]">Cookie:</code> header
+            LinkedIn requires your <em>full</em> session cookie string (not just <code className="rounded bg-white/5 px-1.5 py-0.5 text-xs font-mono text-[#8b72c2]">li_at</code>).
+            Copy the entire <code className="rounded bg-white/5 px-1.5 py-0.5 text-xs font-mono text-[#8b72c2]">Cookie:</code> header
             value from DevTools → Network → any LinkedIn request.
           </p>
 
@@ -165,7 +165,7 @@ export default function AuthPage() {
               "Paste the entire value into the box above",
             ].map((text, i) => (
               <li key={i} className="flex items-start gap-3">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/5 text-xs font-bold text-[#00a0dc]">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/5 text-xs font-bold text-[#8b72c2]">
                   {i + 1}
                 </span>
                 <span>{text}</span>
@@ -173,9 +173,9 @@ export default function AuthPage() {
             ))}
           </ol>
 
-          <div className="mt-5 rounded-lg border border-[#0077B5]/20 bg-[#0077B5]/08 px-4 py-3 text-xs" style={{ color: "var(--text-secondary)", background: "rgba(0,119,181,0.06)" }}>
-            💡 <strong>Tip:</strong> You need both <code className="text-[#00a0dc]">li_at</code> and{" "}
-            <code className="text-[#00a0dc]">JSESSIONID</code> in the string. The full cookie header
+          <div className="mt-5 rounded-lg border border-[#7a68b8]/20 bg-[#7a68b8]/08 px-4 py-3 text-xs" style={{ color: "var(--text-secondary)", background: "rgba(122, 104, 184, 0.06)" }}>
+            💡 <strong>Tip:</strong> You need both <code className="text-[#8b72c2]">li_at</code> and{" "}
+            <code className="text-[#8b72c2]">JSESSIONID</code> in the string. The full cookie header
             contains both automatically.
           </div>
         </div>

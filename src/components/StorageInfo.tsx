@@ -18,11 +18,11 @@ interface StorageStatus {
 const BROWSER_ITEMS_FALLBACK = ["Latest Ceevee report", "Scraper → Ceevee hand-off"];
 
 function dbBadge(db?: StorageStatus["database"]): { label: string; color: string } {
-  if (!db) return { label: "Checking…", color: "rgba(255,255,255,0.4)" };
-  if (!db.configured) return { label: "Not configured", color: "#f59e0b" };
-  if (!db.reachable) return { label: "Unreachable", color: "#f87171" };
-  if (!db.suiteBotReady) return { label: "Run migrations", color: "#f59e0b" };
-  return { label: "Connected", color: "#34d399" };
+  if (!db) return { label: "Checking…", color: "rgba(58, 45, 77, 0.62)" };
+  if (!db.configured) return { label: "Not configured", color: "#b0761f" };
+  if (!db.reachable) return { label: "Unreachable", color: "#c4486a" };
+  if (!db.suiteBotReady) return { label: "Run migrations", color: "#b0761f" };
+  return { label: "Connected", color: "#b075b0" };
 }
 
 /**
@@ -63,7 +63,7 @@ export function StorageInfo() {
     setPinned(false);
   };
 
-  const badge = failed ? { label: "Backend offline", color: "#f87171" } : dbBadge(status?.database);
+  const badge = failed ? { label: "Backend offline", color: "#c4486a" } : dbBadge(status?.database);
   const browserItems = status?.browser.items ?? BROWSER_ITEMS_FALLBACK;
 
   // Close on Escape / outside click when opened by click or tap.
@@ -111,12 +111,12 @@ export function StorageInfo() {
         }}
         onFocus={show}
         onBlur={() => setHovered(false)}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full border border-sky-400/40 bg-[#111827] text-sky-300 shadow-lg shadow-black/50 transition-colors hover:border-sky-300 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 cursor-pointer"
+        className="relative flex h-9 w-9 items-center justify-center rounded-full border border-sky-400/40 bg-[#ffffff] text-sky-300 shadow-lg shadow-black/50 transition-colors hover:border-sky-300 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 cursor-pointer"
       >
         <Info size={18} />
         <span
           aria-hidden
-          className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border border-[#111827]"
+          className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border border-[#ffffff]"
           style={{ background: badge.color }}
         />
       </button>
@@ -127,7 +127,7 @@ export function StorageInfo() {
       {open && (
         <div
           role="tooltip"
-          className="absolute bottom-full left-0 mb-3 w-72 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-white/[0.08] bg-[#0d0d0f]/95 p-4 text-left shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)] backdrop-blur-2xl"
+          className="absolute bottom-full left-0 mb-3 w-72 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-white/[0.08] bg-[#ffffff]/95 p-4 text-left shadow-[0_20px_50px_-12px_rgba(103, 72, 138, 0.154)] backdrop-blur-2xl"
         >
           <p className="mb-3 text-[9px] font-black uppercase tracking-[0.2em] text-white/30">Storage</p>
 

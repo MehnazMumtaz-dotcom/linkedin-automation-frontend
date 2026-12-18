@@ -37,8 +37,8 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
 
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
-  const cardBg = "rgba(255,255,255,0.04)";
-  const borderColor = "rgba(255,255,255,0.08)";
+  const cardBg = "rgba(58, 45, 77, 0.04)";
+  const borderColor = "rgba(58, 45, 77, 0.08)";
   const accentAlpha = accentColor + "22";
 
   const load = useCallback(async () => {
@@ -100,11 +100,11 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
   };
 
   const typeColor: Record<string, string> = {
-    policy: "#f59e0b",
-    faq: "#10b981",
-    terms: "#6366f1",
-    guideline: "#3b82f6",
-    instruction: "#ec4899",
+    policy: "#b0761f",
+    faq: "#9c5f9f",
+    terms: "#8766b8",
+    guideline: "#6f74bd",
+    instruction: "#c2628f",
   };
 
   return (
@@ -114,11 +114,11 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
           transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
         .kb-input:hover {
-          background: rgba(255, 255, 255, 0.08) !important;
-          border-color: rgba(255, 255, 255, 0.15) !important;
+          background: rgba(58, 45, 77, 0.08) !important;
+          border-color: rgba(58, 45, 77, 0.37) !important;
         }
         .kb-input:focus {
-          background: rgba(255, 255, 255, 0.09) !important;
+          background: rgba(58, 45, 77, 0.09) !important;
           border-color: ${accentColor} !important;
           box-shadow: 0 0 0 3px ${accentColor}18;
           transform: translateY(-1px);
@@ -138,10 +138,10 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
           transition: all 0.3s ease;
         }
         .kb-card:hover {
-          border-color: rgba(255, 255, 255, 0.15) !important;
-          background: rgba(255, 255, 255, 0.06) !important;
+          border-color: rgba(58, 45, 77, 0.37) !important;
+          background: rgba(58, 45, 77, 0.06) !important;
           transform: translateY(-2px);
-          box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+          box-shadow: 0 8px 24px rgba(103, 72, 138, 0.044);
         }
       `}</style>
 
@@ -149,7 +149,7 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <BookOpen size={18} color={accentColor} />
-          <span style={{ color: "rgba(255,255,255,0.9)", fontWeight: 600, fontSize: 15 }}>
+          <span style={{ color: "rgba(58, 45, 77, 0.9)", fontWeight: 600, fontSize: 15 }}>
             Knowledge Base
           </span>
           <span style={{
@@ -162,9 +162,9 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
           onClick={load}
           disabled={loading}
           style={{
-            background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)",
+            background: "rgba(58, 45, 77, 0.05)", border: "1px solid rgba(58, 45, 77, 0.1)",
             borderRadius: 8, padding: "6px 10px", cursor: "pointer",
-            color: "rgba(255,255,255,0.5)", display: "flex", alignItems: "center", gap: 6,
+            color: "rgba(58, 45, 77, 0.72)", display: "flex", alignItems: "center", gap: 6,
           }}
         >
           <RefreshCw size={13} style={{ animation: loading ? "spin 1s linear infinite" : "none" }} />
@@ -174,8 +174,8 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
 
       {error && (
         <div style={{
-          background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)",
-          borderRadius: 10, padding: "10px 14px", color: "#ef4444", fontSize: 13,
+          background: "rgba(196, 72, 106, 0.08)", border: "1px solid rgba(196, 72, 106, 0.2)",
+          borderRadius: 10, padding: "10px 14px", color: "#c4486a", fontSize: 13,
         }}>{error}</div>
       )}
 
@@ -184,31 +184,31 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
         background: cardBg, border: `1px solid ${borderColor}`,
         borderRadius: 14, padding: 18, display: "flex", flexDirection: "column", gap: 12,
       }}>
-        <span style={{ color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+        <span style={{ color: "rgba(58, 45, 77, 0.82)", fontSize: 12, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>
           Add Entry
         </span>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
           {/* Type */}
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <label style={{ color: "rgba(255,255,255,0.4)", fontSize: 10, fontWeight: 700, letterSpacing: "0.05em" }}>TYPE</label>
+            <label style={{ color: "rgba(58, 45, 77, 0.62)", fontSize: 10, fontWeight: 700, letterSpacing: "0.05em" }}>TYPE</label>
             <div style={{ position: "relative" }}>
               <select
                 value={form.type}
                 onChange={(e) => setForm((f) => ({ ...f, type: e.target.value as KBEntry["type"] }))}
                 className="kb-input"
                 style={{
-                  background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)",
-                  borderRadius: 10, padding: "9px 32px 9px 14px", color: "rgba(255,255,255,0.9)",
+                  background: "rgba(58, 45, 77, 0.06)", border: "1px solid rgba(58, 45, 77, 0.1)",
+                  borderRadius: 10, padding: "9px 32px 9px 14px", color: "rgba(58, 45, 77, 0.9)",
                   fontSize: 13, outline: "none", width: "100%", appearance: "none",
                   cursor: "pointer", fontWeight: 600,
                 }}
               >
-                <option value="policy" style={{ background: "#12131f", color: "#fff" }}>Policy</option>
-                <option value="faq" style={{ background: "#12131f", color: "#fff" }}>Faq</option>
-                <option value="terms" style={{ background: "#12131f", color: "#fff" }}>Terms</option>
-                <option value="guideline" style={{ background: "#12131f", color: "#fff" }}>Guideline</option>
-                <option value="instruction" style={{ background: "#12131f", color: "#fff" }}>Instruction</option>
+                <option value="policy" style={{ background: "#ffffff", color: "#3a2d4d" }}>Policy</option>
+                <option value="faq" style={{ background: "#ffffff", color: "#3a2d4d" }}>Faq</option>
+                <option value="terms" style={{ background: "#ffffff", color: "#3a2d4d" }}>Terms</option>
+                <option value="guideline" style={{ background: "#ffffff", color: "#3a2d4d" }}>Guideline</option>
+                <option value="instruction" style={{ background: "#ffffff", color: "#3a2d4d" }}>Instruction</option>
               </select>
               <ChevronDown size={14} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", opacity: 0.4 }} />
             </div>
@@ -216,21 +216,21 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
 
           {/* Scope */}
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <label style={{ color: "rgba(255,255,255,0.4)", fontSize: 10, fontWeight: 700, letterSpacing: "0.05em" }}>APPLIES TO</label>
+            <label style={{ color: "rgba(58, 45, 77, 0.62)", fontSize: 10, fontWeight: 700, letterSpacing: "0.05em" }}>APPLIES TO</label>
             <div style={{ position: "relative" }}>
               <select
                 value={form.scope}
                 onChange={(e) => setForm((f) => ({ ...f, scope: e.target.value as "bot" | "all" }))}
                 className="kb-input"
                 style={{
-                  background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)",
-                  borderRadius: 10, padding: "10px 32px 10px 14px", color: "rgba(255,255,255,0.9)",
+                  background: "rgba(58, 45, 77, 0.06)", border: "1px solid rgba(58, 45, 77, 0.1)",
+                  borderRadius: 10, padding: "10px 32px 10px 14px", color: "rgba(58, 45, 77, 0.9)",
                   fontSize: 13, outline: "none", width: "100%", appearance: "none",
                   cursor: "pointer", fontWeight: 600,
                 }}
               >
-                <option value="bot" style={{ background: "#12131f", color: "#fff" }}>This bot only</option>
-                <option value="all" style={{ background: "#12131f", color: "#fff" }}>All bots (shared)</option>
+                <option value="bot" style={{ background: "#ffffff", color: "#3a2d4d" }}>This bot only</option>
+                <option value="all" style={{ background: "#ffffff", color: "#3a2d4d" }}>All bots (shared)</option>
               </select>
               <ChevronDown size={14} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", pointerEvents: "none", opacity: 0.4 }} />
             </div>
@@ -239,15 +239,15 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
 
         {/* Title */}
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <label style={{ color: "rgba(255,255,255,0.5)", fontSize: 11, fontWeight: 600 }}>TITLE</label>
+          <label style={{ color: "rgba(58, 45, 77, 0.72)", fontSize: 11, fontWeight: 600 }}>TITLE</label>
           <input
             type="text"
             value={form.title}
             onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
             placeholder="e.g. Refund Policy, Pricing FAQ..."
             style={{
-              background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)",
-              borderRadius: 8, padding: "8px 12px", color: "rgba(255,255,255,0.85)",
+              background: "rgba(58, 45, 77, 0.06)", border: "1px solid rgba(58, 45, 77, 0.1)",
+              borderRadius: 8, padding: "8px 12px", color: "rgba(58, 45, 77, 0.85)",
               fontSize: 13, outline: "none", width: "100%",
             }}
           />
@@ -255,15 +255,15 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
 
         {/* Content */}
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <label style={{ color: "rgba(255,255,255,0.5)", fontSize: 11, fontWeight: 600 }}>CONTENT</label>
+          <label style={{ color: "rgba(58, 45, 77, 0.72)", fontSize: 11, fontWeight: 600 }}>CONTENT</label>
           <textarea
             rows={4}
             value={form.content}
             onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
             placeholder="Write the policy, FAQ answer, or instruction here..."
             style={{
-              background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)",
-              borderRadius: 8, padding: "10px 12px", color: "rgba(255,255,255,0.85)",
+              background: "rgba(58, 45, 77, 0.06)", border: "1px solid rgba(58, 45, 77, 0.1)",
+              borderRadius: 8, padding: "10px 12px", color: "rgba(58, 45, 77, 0.85)",
               fontSize: 13, outline: "none", resize: "vertical", width: "100%", lineHeight: 1.6,
             }}
           />
@@ -274,7 +274,7 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
           disabled={saving}
           className="kb-btn"
           style={{
-            background: saving ? "rgba(255,255,255,0.05)" : accentColor,
+            background: saving ? "rgba(58, 45, 77, 0.05)" : accentColor,
             border: "none",
             borderRadius: 10, padding: "12px 16px", cursor: saving ? "not-allowed" : "pointer",
             color: "#fff", fontWeight: 700, fontSize: 13,
@@ -289,14 +289,14 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
 
       {/* Entries list */}
       {loading && entries.length === 0 ? (
-        <div style={{ textAlign: "center", color: "rgba(255,255,255,0.3)", padding: 30, fontSize: 13 }}>
+        <div style={{ textAlign: "center", color: "rgba(58, 45, 77, 0.52)", padding: 30, fontSize: 13 }}>
           Loading entries...
         </div>
       ) : entries.length === 0 ? (
         <div style={{
           background: cardBg, border: `1px dashed ${borderColor}`,
           borderRadius: 14, padding: 30, textAlign: "center",
-          color: "rgba(255,255,255,0.25)", fontSize: 13,
+          color: "rgba(58, 45, 77, 0.47)", fontSize: 13,
         }}>
           No entries yet. Add company policies, FAQs, and guidelines above.
         </div>
@@ -317,11 +317,11 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
                   }}>{entry.type}</span>
                   {entry.botId === "all" && (
                     <span style={{
-                      background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.4)",
+                      background: "rgba(58, 45, 77, 0.06)", color: "rgba(58, 45, 77, 0.62)",
                       fontSize: 10, fontWeight: 600, borderRadius: 6, padding: "2px 7px",
                     }}>shared</span>
                   )}
-                  <span style={{ color: "rgba(255,255,255,0.8)", fontSize: 13, fontWeight: 600 }}>
+                  <span style={{ color: "rgba(58, 45, 77, 0.8)", fontSize: 13, fontWeight: 600 }}>
                     {entry.title}
                   </span>
                 </div>
@@ -331,9 +331,9 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
                     if (deleteTargetId) setDeleteId(deleteTargetId);
                   }}
                   style={{
-                    background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.15)",
+                    background: "rgba(196, 72, 106, 0.08)", border: "1px solid rgba(196, 72, 106, 0.15)",
                     borderRadius: 7, padding: "5px 8px", cursor: "pointer",
-                    color: "#ef4444", display: "flex", alignItems: "center",
+                    color: "#c4486a", display: "flex", alignItems: "center",
                     flexShrink: 0,
                   }}
                 >
@@ -341,12 +341,12 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
                 </button>
               </div>
               <p style={{
-                color: "rgba(255,255,255,0.45)", fontSize: 12, lineHeight: 1.6,
+                color: "rgba(58, 45, 77, 0.67)", fontSize: 12, lineHeight: 1.6,
                 margin: 0, whiteSpace: "pre-wrap",
               }}>
                 {entry.content.length > 200 ? entry.content.slice(0, 200) + "..." : entry.content}
               </p>
-              <div style={{ color: "rgba(255,255,255,0.2)", fontSize: 10, marginTop: 8 }}>
+              <div style={{ color: "rgba(58, 45, 77, 0.42)", fontSize: 10, marginTop: 8 }}>
                 Updated {new Date(entry.updatedAt).toLocaleDateString()}
               </div>
             </div>
@@ -359,7 +359,7 @@ export function KnowledgeBasePanel({ botId, accentColor }: Props) {
         onConfirm={() => deleteId && handleDelete(deleteId)}
         title="Delete Entry"
         message="Are you sure you want to delete this knowledge base entry? This will permanently remove it from the database and it won't be used for future replies."
-        color="#ef4444"
+        color="#c4486a"
       />
     </div>
   );

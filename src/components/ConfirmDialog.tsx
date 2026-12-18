@@ -46,24 +46,24 @@ export function ConfirmDialog({
   const themes = {
     danger: {
       icon: <AlertTriangle size={24} className="text-red-500" />,
-      bg: "rgba(239, 68, 68, 0.1)",
-      border: "rgba(239, 68, 68, 0.2)",
-      button: "linear-gradient(135deg, #ef4444, #dc2626)",
-      shadow: "rgba(239, 68, 68, 0.25)",
+      bg: "rgba(196, 72, 106, 0.1)",
+      border: "rgba(196, 72, 106, 0.2)",
+      button: "linear-gradient(135deg, #c4486a, #ad3657)",
+      shadow: "rgba(196, 72, 106, 0.25)",
     },
     warning: {
       icon: <AlertTriangle size={24} className="text-amber-500" />,
-      bg: "rgba(245, 158, 11, 0.1)",
-      border: "rgba(245, 158, 11, 0.2)",
-      button: "linear-gradient(135deg, #f59e0b, #d97706)",
-      shadow: "rgba(245, 158, 11, 0.25)",
+      bg: "rgba(176, 118, 31, 0.1)",
+      border: "rgba(176, 118, 31, 0.2)",
+      button: "linear-gradient(135deg, #b0761f, #97620f)",
+      shadow: "rgba(176, 118, 31, 0.25)",
     },
     info: {
       icon: <AlertTriangle size={24} className="text-blue-500" />,
-      bg: "rgba(59, 130, 246, 0.1)",
-      border: "rgba(59, 130, 246, 0.2)",
-      button: "linear-gradient(135deg, #3b82f6, #2563eb)",
-      shadow: "rgba(59, 130, 246, 0.25)",
+      bg: "rgba(111, 116, 189, 0.1)",
+      border: "rgba(111, 116, 189, 0.2)",
+      button: "linear-gradient(135deg, #6f74bd, #6660ab)",
+      shadow: "rgba(111, 116, 189, 0.25)",
     },
   };
 
@@ -72,11 +72,11 @@ export function ConfirmDialog({
   const dialog = (
     <div 
       className="fixed inset-0 z-[1000] flex items-center justify-center p-4 animate-fade-in"
-      style={{ background: "rgba(0,0,0,0.8)", backdropFilter: "blur(8px)" }}
+      style={{ background: "rgba(76, 58, 102, 0.34)", backdropFilter: "blur(8px)" }}
     >
       <div 
         className="w-full max-w-md rounded-2xl border p-6 shadow-2xl animate-scale-in"
-        style={{ background: "#0d0e18", borderColor: "rgba(255,255,255,0.08)" }}
+        style={{ background: "#ffffff", borderColor: "rgba(58, 45, 77, 0.08)" }}
       >
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-4">

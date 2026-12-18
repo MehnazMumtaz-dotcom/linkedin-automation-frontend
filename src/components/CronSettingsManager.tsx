@@ -84,7 +84,7 @@ export function CronSettingsManager({ accentColor, onUpdate }: Props) {
     return (
       <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 0" }}>
         <RefreshCw size={14} className="animate-spin" style={{ color: accentColor }} />
-        <span style={{ fontSize: 13, color: "rgba(255,255,255,0.4)" }}>Loading cron settings...</span>
+        <span style={{ fontSize: 13, color: "rgba(58, 45, 77, 0.62)" }}>Loading cron settings...</span>
       </div>
     );
   }
@@ -92,8 +92,8 @@ export function CronSettingsManager({ accentColor, onUpdate }: Props) {
 
   return (
     <div style={{
-      background: "rgba(255,255,255,0.02)",
-      border: "1px solid rgba(255,255,255,0.04)",
+      background: "rgba(58, 45, 77, 0.02)",
+      border: "1px solid rgba(58, 45, 77, 0.04)",
       borderRadius: 16,
       padding: 16,
       marginTop: 20
@@ -101,7 +101,7 @@ export function CronSettingsManager({ accentColor, onUpdate }: Props) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <Settings size={14} style={{ color: accentColor }} />
-          <h4 style={{ fontSize: 13, fontWeight: 700, color: "#fff", margin: 0 }}>Cron Frequency Settings</h4>
+          <h4 style={{ fontSize: 13, fontWeight: 700, color: "#3a2d4d", margin: 0 }}>Cron Frequency Settings</h4>
         </div>
       </div>
 
@@ -118,12 +118,12 @@ export function CronSettingsManager({ accentColor, onUpdate }: Props) {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 8 }}>
           <div style={{ flex: 1 }}>
             {error && (
-              <div style={{ color: "#f87171", fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}>
+              <div style={{ color: "#c4486a", fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}>
                 <AlertCircle size={12} /> {error}
               </div>
             )}
             {success && (
-              <div style={{ color: "#34d399", fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}>
+              <div style={{ color: "#b075b0", fontSize: 11, display: "flex", alignItems: "center", gap: 4 }}>
                 <CheckCircle2 size={12} /> Settings saved (stop &amp; start the Cindy cron to apply)
               </div>
             )}
@@ -161,9 +161,9 @@ function IntervalInput({ label, value, onChange, min }: { label: string, value: 
   return (
     <>
       <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        <div style={{ color: "rgba(255,255,255,0.6)", fontSize: 12 }}>{label}</div>
+        <div style={{ color: "rgba(58, 45, 77, 0.82)", fontSize: 12 }}>{label}</div>
         {minMinutes > 0 && (
-          <div style={{ color: "rgba(251,191,36,0.6)", fontSize: 10, fontWeight: 600 }}>
+          <div style={{ color: "rgba(168, 111, 28, 0.6)", fontSize: 10, fontWeight: 600 }}>
             Recommended Min: {minMinutes}m
           </div>
         )}
@@ -176,16 +176,16 @@ function IntervalInput({ label, value, onChange, min }: { label: string, value: 
           min={min || 0}
           style={{ 
             width: 80, 
-            background: "rgba(0,0,0,0.3)", 
-            border: value < (min || 0) ? "1px solid rgba(239,68,68,0.5)" : "1px solid rgba(255,255,255,0.1)", 
+            background: "rgba(255, 255, 255, 0.75)", 
+            border: value < (min || 0) ? "1px solid rgba(196, 72, 106, 0.5)" : "1px solid rgba(58, 45, 77, 0.1)", 
             borderRadius: 6, 
-            color: value < (min || 0) ? "#f87171" : "#fff", 
+            color: value < (min || 0) ? "#c4486a" : "#3a2d4d", 
             padding: "4px 8px",
             fontSize: 13,
             outline: "none"
           }}
         />
-        <span style={{ color: "rgba(255,255,255,0.2)", fontSize: 11 }}>sec</span>
+        <span style={{ color: "rgba(58, 45, 77, 0.42)", fontSize: 11 }}>sec</span>
       </div>
     </>
   );

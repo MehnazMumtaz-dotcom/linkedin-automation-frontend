@@ -16,10 +16,10 @@ import {
 // ── Quick-links to bots ────────────────────────────────────────────────────
 
 const BOTS = [
-  { name: "Scraper", href: "/scraper", color: "#00b4d8", icon: <Linkedin   size={16} />, desc: "Profile & posts data" },
-  { name: "Ceevee",  href: "/ceevee",  color: "#0ea5e9", icon: <Search     size={16} />, desc: "Prospect research" },
-  { name: "Cara",    href: "/cara",    color: "#f43f5e", icon: <UserCheck  size={16} />, desc: "Buyer persona" },
-  { name: "Cindy",   href: "/cindy",   color: "#10b981", icon: <Headphones size={16} />, desc: "Inbox & follow-ups" },
+  { name: "Scraper", href: "/scraper", color: "#9a74c0", icon: <Linkedin   size={16} />, desc: "Profile & posts data" },
+  { name: "Ceevee",  href: "/ceevee",  color: "#8766b8", icon: <Search     size={16} />, desc: "Prospect research" },
+  { name: "Cara",    href: "/cara",    color: "#bc6288", icon: <UserCheck  size={16} />, desc: "Buyer persona" },
+  { name: "Cindy",   href: "/cindy",   color: "#9c5f9f", icon: <Headphones size={16} />, desc: "Inbox & follow-ups" },
 ];
 
 // ── Animated digit ─────────────────────────────────────────────────────────
@@ -55,10 +55,10 @@ function FloatingOrbs() {
   return (
     <div style={{ position: "fixed", inset: 0, pointerEvents: "none", overflow: "hidden", zIndex: 0 }}>
       {[
-        { size: 600, x: "10%",  y: "20%",  color: "#0077b5", delay: 0 },
-        { size: 400, x: "75%",  y: "60%",  color: "#8b5cf6", delay: 2 },
-        { size: 300, x: "50%",  y: "10%",  color: "#10b981", delay: 4 },
-        { size: 200, x: "20%",  y: "75%",  color: "#1d9bf0", delay: 1 },
+        { size: 600, x: "10%",  y: "20%",  color: "#7a68b8", delay: 0 },
+        { size: 400, x: "75%",  y: "60%",  color: "#8d67b9", delay: 2 },
+        { size: 300, x: "50%",  y: "10%",  color: "#9c5f9f", delay: 4 },
+        { size: 200, x: "20%",  y: "75%",  color: "#7f7ac4", delay: 1 },
       ].map((orb, i) => (
         <div
           key={i}
@@ -88,8 +88,8 @@ function GridOverlay() {
       style={{
         position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0,
         backgroundImage:
-          "linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px)," +
-          "linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)",
+          "linear-gradient(rgba(58, 45, 77, 0.025) 1px, transparent 1px)," +
+          "linear-gradient(90deg, rgba(58, 45, 77, 0.025) 1px, transparent 1px)",
         backgroundSize: "60px 60px",
         maskImage: "radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%)",
       }}
@@ -127,9 +127,9 @@ export default function NotFound() {
           to   { opacity: 1; transform: translateY(0); }
         }
         @keyframes pulse-ring {
-          0%   { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0,119,181,0.4); }
-          70%  { transform: scale(1);    box-shadow: 0 0 0 20px rgba(0,119,181,0); }
-          100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0,119,181,0); }
+          0%   { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(122, 104, 184, 0.4); }
+          70%  { transform: scale(1);    box-shadow: 0 0 0 20px rgba(122, 104, 184, 0); }
+          100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(122, 104, 184, 0); }
         }
         @keyframes scan-line {
           0%   { top: 0%; }
@@ -145,12 +145,12 @@ export default function NotFound() {
         .not-found-bot-card:hover {
           transform: translateY(-3px);
         }
-        * { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.08) transparent; }
+        * { scrollbar-width: thin; scrollbar-color: rgba(58, 45, 77, 0.08) transparent; }
       `}</style>
 
       <div style={{
         minHeight: "100vh",
-        background: "#080910",
+        background: "#fcf8fb",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -166,7 +166,7 @@ export default function NotFound() {
         {/* Scan line effect */}
         <div style={{
           position: "fixed", left: 0, right: 0, height: 2, zIndex: 1,
-          background: "linear-gradient(90deg, transparent, rgba(0,119,181,0.5), transparent)",
+          background: "linear-gradient(90deg, transparent, rgba(122, 104, 184, 0.5), transparent)",
           animation: "scan-line 4s linear infinite",
           pointerEvents: "none",
         }} />
@@ -182,14 +182,14 @@ export default function NotFound() {
           <div
             style={{
               width: 72, height: 72, borderRadius: "50%",
-              background: "rgba(0,119,181,0.1)",
-              border: "1.5px solid rgba(0,119,181,0.3)",
+              background: "rgba(122, 104, 184, 0.1)",
+              border: "1.5px solid rgba(122, 104, 184, 0.3)",
               display: "flex", alignItems: "center", justifyContent: "center",
               marginBottom: 32,
               animation: "pulse-ring 2.5s cubic-bezier(0.455,0.03,0.515,0.955) infinite",
             }}
           >
-            <Bot size={32} color="#0077b5" strokeWidth={1.5} />
+            <Bot size={32} color="#7a68b8" strokeWidth={1.5} />
           </div>
 
           {/* 404 digits */}
@@ -200,13 +200,13 @@ export default function NotFound() {
               lineHeight: 1,
               letterSpacing: "-0.04em",
               marginBottom: 24,
-              background: "linear-gradient(135deg, #0077b5 0%, #00b4d8 40%, #8b5cf6 100%)",
+              background: "linear-gradient(135deg, #7a68b8 0%, #9a74c0 40%, #8d67b9 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
               fontVariantNumeric: "tabular-nums",
               animation: "fade-up 0.6s ease both",
-              filter: "drop-shadow(0 0 40px rgba(0,119,181,0.3))",
+              filter: "drop-shadow(0 0 40px rgba(122, 104, 184, 0.3))",
             }}
           >
             <GlitchDigit char="4" delay={0}  />
@@ -218,7 +218,7 @@ export default function NotFound() {
           <h1 style={{
             fontSize: "clamp(22px, 4vw, 32px)",
             fontWeight: 800,
-            color: "#fff",
+            color: "#3a2d4d",
             margin: "0 0 12px",
             animation: "fade-up 0.6s 0.15s ease both",
           }}>
@@ -228,7 +228,7 @@ export default function NotFound() {
           {/* Sub-text */}
           <p style={{
             fontSize: 15,
-            color: "rgba(255,255,255,0.4)",
+            color: "rgba(58, 45, 77, 0.62)",
             maxWidth: 420,
             lineHeight: 1.7,
             margin: "0 0 36px",
@@ -237,25 +237,25 @@ export default function NotFound() {
             The page you&apos;re looking for doesn&apos;t exist or was moved.
             Redirecting you to the dashboard in{" "}
             <span style={{
-              color: "#0077b5", fontWeight: 700, fontVariantNumeric: "tabular-nums",
+              color: "#7a68b8", fontWeight: 700, fontVariantNumeric: "tabular-nums",
               display: "inline-block", minWidth: 18,
             }}>
               {countdown}
             </span>
-            <span style={{ animation: "blink 1s step-start infinite", color: "#0077b5" }}>s</span>
+            <span style={{ animation: "blink 1s step-start infinite", color: "#7a68b8" }}>s</span>
           </p>
 
           {/* Countdown progress bar */}
           <div style={{
             width: "min(300px, 90%)", height: 3, borderRadius: 4,
-            background: "rgba(255,255,255,0.06)",
+            background: "rgba(58, 45, 77, 0.06)",
             marginBottom: 40,
             overflow: "hidden",
             animation: "fade-up 0.6s 0.3s ease both",
           }}>
             <div style={{
               height: "100%", borderRadius: 4,
-              background: "linear-gradient(90deg, #0077b5, #00b4d8)",
+              background: "linear-gradient(90deg, #7a68b8, #9a74c0)",
               width: `${(countdown / 15) * 100}%`,
               transition: "width 1s linear",
             }} />
@@ -270,21 +270,21 @@ export default function NotFound() {
             <button
               onClick={() => router.push("/")}
               style={{
-                background: "linear-gradient(135deg, #0077b5, #00a0dc)",
+                background: "linear-gradient(135deg, #7a68b8, #8b72c2)",
                 border: "none", borderRadius: 12,
                 padding: "12px 24px", cursor: "pointer",
                 color: "#fff", fontSize: 14, fontWeight: 700,
                 display: "flex", alignItems: "center", gap: 8,
-                boxShadow: "0 4px 24px rgba(0,119,181,0.35)",
+                boxShadow: "0 4px 24px rgba(122, 104, 184, 0.35)",
                 transition: "transform 0.15s, box-shadow 0.15s",
               }}
               onMouseEnter={(e) => {
                 (e.currentTarget as HTMLButtonElement).style.transform = "translateY(-2px)";
-                (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 8px 32px rgba(0,119,181,0.5)";
+                (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 8px 32px rgba(122, 104, 184, 0.5)";
               }}
               onMouseLeave={(e) => {
                 (e.currentTarget as HTMLButtonElement).style.transform = "";
-                (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 4px 24px rgba(0,119,181,0.35)";
+                (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 4px 24px rgba(122, 104, 184, 0.35)";
               }}
             >
               <Home size={16} /> Go to Dashboard
@@ -293,20 +293,20 @@ export default function NotFound() {
             <button
               onClick={() => router.back()}
               style={{
-                background: "rgba(255,255,255,0.05)",
-                border: "1px solid rgba(255,255,255,0.1)",
+                background: "rgba(58, 45, 77, 0.05)",
+                border: "1px solid rgba(58, 45, 77, 0.1)",
                 borderRadius: 12, padding: "12px 24px", cursor: "pointer",
-                color: "rgba(255,255,255,0.6)", fontSize: 14, fontWeight: 600,
+                color: "rgba(58, 45, 77, 0.82)", fontSize: 14, fontWeight: 600,
                 display: "flex", alignItems: "center", gap: 8,
                 transition: "all 0.15s",
               }}
               onMouseEnter={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.09)";
-                (e.currentTarget as HTMLButtonElement).style.color = "#fff";
+                (e.currentTarget as HTMLButtonElement).style.background = "rgba(58, 45, 77, 0.09)";
+                (e.currentTarget as HTMLButtonElement).style.color = "#3a2d4d";
               }}
               onMouseLeave={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.05)";
-                (e.currentTarget as HTMLButtonElement).style.color = "rgba(255,255,255,0.6)";
+                (e.currentTarget as HTMLButtonElement).style.background = "rgba(58, 45, 77, 0.05)";
+                (e.currentTarget as HTMLButtonElement).style.color = "rgba(58, 45, 77, 0.82)";
               }}
             >
               <ArrowLeft size={16} /> Go Back
@@ -319,11 +319,11 @@ export default function NotFound() {
             width: "min(480px, 100%)", marginBottom: 28,
             animation: "fade-up 0.6s 0.45s ease both",
           }}>
-            <div style={{ flex: 1, height: 1, background: "rgba(255,255,255,0.06)" }} />
-            <span style={{ color: "rgba(255,255,255,0.2)", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2 }}>
+            <div style={{ flex: 1, height: 1, background: "rgba(58, 45, 77, 0.06)" }} />
+            <span style={{ color: "rgba(58, 45, 77, 0.42)", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2 }}>
               Or jump to a bot
             </span>
-            <div style={{ flex: 1, height: 1, background: "rgba(255,255,255,0.06)" }} />
+            <div style={{ flex: 1, height: 1, background: "rgba(58, 45, 77, 0.06)" }} />
           </div>
 
           {/* Bot quick-links */}
@@ -342,8 +342,8 @@ export default function NotFound() {
                 style={{
                   background: hoverBot === bot.name
                     ? `${bot.color}12`
-                    : "rgba(255,255,255,0.03)",
-                  border: `1px solid ${hoverBot === bot.name ? bot.color + "44" : "rgba(255,255,255,0.08)"}`,
+                    : "rgba(58, 45, 77, 0.03)",
+                  border: `1px solid ${hoverBot === bot.name ? bot.color + "44" : "rgba(58, 45, 77, 0.08)"}`,
                   borderRadius: 14, padding: "14px 10px", cursor: "pointer",
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
                   boxShadow: hoverBot === bot.name ? `0 8px 28px ${bot.color}20` : "none",
@@ -358,10 +358,10 @@ export default function NotFound() {
                 }}>
                   {bot.icon}
                 </div>
-                <div style={{ color: "rgba(255,255,255,0.8)", fontSize: 12, fontWeight: 700 }}>
+                <div style={{ color: "rgba(58, 45, 77, 0.8)", fontSize: 12, fontWeight: 700 }}>
                   {bot.name}
                 </div>
-                <div style={{ color: "rgba(255,255,255,0.25)", fontSize: 10, lineHeight: 1.3 }}>
+                <div style={{ color: "rgba(58, 45, 77, 0.47)", fontSize: 10, lineHeight: 1.3 }}>
                   {bot.desc}
                 </div>
               </button>
@@ -372,12 +372,12 @@ export default function NotFound() {
           <div style={{
             marginTop: 48,
             display: "flex", alignItems: "center", gap: 6,
-            color: "rgba(255,255,255,0.15)", fontSize: 11,
+            color: "rgba(58, 45, 77, 0.37)", fontSize: 11,
             animation: "fade-up 0.6s 0.6s ease both",
           }}>
             <Search size={12} />
-            <span>Error 404 · Page not found · <span style={{ color: "rgba(255,255,255,0.25)" }}>linkedin-scraper dashboard</span></span>
-            <Zap size={11} fill="rgba(255,255,255,0.1)" />
+            <span>Error 404 · Page not found · <span style={{ color: "rgba(58, 45, 77, 0.47)" }}>linkedin-scraper dashboard</span></span>
+            <Zap size={11} fill="rgba(58, 45, 77, 0.1)" />
           </div>
         </div>
       </div>

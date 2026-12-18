@@ -122,7 +122,7 @@ export function GlobalCronControls() {
     >
       {/* Status Panel */}
       {isExpanded && (
-        <div className="pointer-events-auto w-72 max-h-[60vh] overflow-y-auto bg-[#0d0d0f]/80 backdrop-blur-2xl border border-white/[0.08] rounded-[1.5rem] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)] p-4 mb-1 scrollbar-none animate-in fade-in zoom-in-95 slide-in-from-bottom-4 duration-300 ease-out">
+        <div className="pointer-events-auto w-72 max-h-[60vh] overflow-y-auto bg-[#ffffff]/80 backdrop-blur-2xl border border-white/[0.08] rounded-[1.5rem] shadow-[0_20px_50px_-12px_rgba(103, 72, 138, 0.154)] p-4 mb-1 scrollbar-none animate-in fade-in zoom-in-95 slide-in-from-bottom-4 duration-300 ease-out">
           <div className="flex items-center justify-between mb-4 px-1">
             <div className="flex flex-col">
               <h3 className="text-[9px] font-black uppercase tracking-[0.2em] text-white/30">
@@ -130,7 +130,7 @@ export function GlobalCronControls() {
               </h3>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <div
-                  className={`w-1.5 h-1.5 rounded-full ${isConnected ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]" : "bg-rose-500 animate-pulse"}`}
+                  className={`w-1.5 h-1.5 rounded-full ${isConnected ? "bg-emerald-400 shadow-[0_0_8px_rgba(176, 117, 176, 0.5)]" : "bg-rose-500 animate-pulse"}`}
                 />
                 <span className="text-[10px] font-bold text-white/70">
                   {isConnected ? "Connected" : "Reconnecting..."}
@@ -162,7 +162,7 @@ export function GlobalCronControls() {
                       className="group flex items-center gap-2.5 p-2 px-3 rounded-xl bg-white/[0.03] border border-white/[0.03] hover:bg-white/[0.06] hover:border-white/[0.06] transition-all duration-200"
                     >
                       <div
-                        className={`w-1.5 h-1.5 rounded-full ${status.running ? (status.suspended ? "bg-amber-400" : "bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.3)]") : "bg-white/10"}`}
+                        className={`w-1.5 h-1.5 rounded-full ${status.running ? (status.suspended ? "bg-amber-400" : "bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(176, 117, 176, 0.3)]") : "bg-white/10"}`}
                       />
                       <div className="flex-1 min-w-0">
                         <p className="text-[10px] font-semibold text-white/80 truncate group-hover:text-white transition-colors">
@@ -219,7 +219,7 @@ export function GlobalCronControls() {
         <button
           disabled={!!toggling}
           onClick={() => toggleCrons("inbox")}
-          className={`h-9 px-5 rounded-full font-black text-[9px] uppercase tracking-widest shadow-xl transition-all active:scale-95 flex items-center gap-2.5 border cursor-pointer ${anyInboxRunning ? "bg-rose-500/10 border-rose-500/30 text-rose-500 hover:bg-rose-500/20" : "bg-indigo-500/10 border-indigo-500/30 text-indigo-400 hover:bg-indigo-500/20 shadow-[0_0_20px_rgba(99,102,241,0.15)]"} disabled:cursor-not-allowed`}
+          className={`h-9 px-5 rounded-full font-black text-[9px] uppercase tracking-widest shadow-xl transition-all active:scale-95 flex items-center gap-2.5 border cursor-pointer ${anyInboxRunning ? "bg-rose-500/10 border-rose-500/30 text-rose-500 hover:bg-rose-500/20" : "bg-indigo-500/10 border-indigo-500/30 text-indigo-400 hover:bg-indigo-500/20 shadow-[0_0_20px_rgba(135, 102, 184, 0.15)]"} disabled:cursor-not-allowed`}
         >
           {toggling === "inbox" ? (
             <RefreshCw size={13} className="animate-spin" />
@@ -234,7 +234,7 @@ export function GlobalCronControls() {
         {/* Visibility Toggle */}
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className={`group w-12 h-12 rounded-2xl shadow-2xl transition-all duration-300 flex items-center justify-center border self-end cursor-pointer relative overflow-hidden ${isExpanded ? "bg-white border-white text-black" : anyInboxRunning ? "bg-[#0d0d0f] border-emerald-500/50 text-white" : "bg-[#0d0d0f]/80 border-white/[0.08] text-white hover:bg-white/[0.05] backdrop-blur-md"}`}
+          className={`group w-12 h-12 rounded-2xl shadow-2xl transition-all duration-300 flex items-center justify-center border self-end cursor-pointer relative overflow-hidden ${isExpanded ? "bg-white border-white text-black" : anyInboxRunning ? "bg-[#ffffff] border-emerald-500/50 text-white" : "bg-[#ffffff]/80 border-white/[0.08] text-white hover:bg-white/[0.05] backdrop-blur-md"}`}
         >
           {/* Professional Border Beam Animation */}
           {(anyInboxRunning) && !isExpanded && (
@@ -260,7 +260,7 @@ export function GlobalCronControls() {
 
           {(anyInboxRunning) && !isExpanded && (
             <>
-              <span className="absolute -inset-1 rounded-3xl bg-emerald-400/40 animate-ping opacity-30 shadow-[0_0_15px_rgba(52,211,153,0.3)]" />
+              <span className="absolute -inset-1 rounded-3xl bg-emerald-400/40 animate-ping opacity-30 shadow-[0_0_15px_rgba(176, 117, 176, 0.3)]" />
               <span className="absolute -inset-2 rounded-[2rem] border border-emerald-400/20 animate-pulse" />
               <div className="absolute inset-0 bg-emerald-400/20 animate-pulse pointer-events-none" />
             </>

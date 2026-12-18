@@ -80,18 +80,18 @@ interface DiagnosticCheck {
   detail: string;
 }
 
-const CINDY_GRADIENT = "linear-gradient(135deg, #10b981, #059669, #34d399)";
+const CINDY_GRADIENT = "linear-gradient(135deg, #9c5f9f, #87498a, #b075b0)";
 
 function logColor(type: CronLogEntry["type"]) {
   switch (type) {
     case "success":
-      return "#10b981";
+      return "#9c5f9f";
     case "error":
-      return "#ef4444";
+      return "#c4486a";
     case "warning":
-      return "#f59e0b";
+      return "#b0761f";
     default:
-      return "#94a3b8";
+      return "#6c5e80";
   }
 }
 
@@ -637,8 +637,8 @@ function CindyContent() {
 
   if (checking || dataFetching) {
     return (
-      <div style={{ minHeight: "100vh", background: "#080910", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: "#10b981 transparent" }} />
+      <div style={{ minHeight: "100vh", background: "#fcf8fb", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: "#9c5f9f transparent" }} />
       </div>
     );
   }
@@ -662,7 +662,7 @@ function CindyContent() {
   ];
 
   return (
-    <div className="relative min-h-screen" style={{ background: "#080910" }}>
+    <div className="relative min-h-screen" style={{ background: "#fcf8fb" }}>
       <div className="bg-mesh" />
 
       {/* Toast */}
@@ -672,13 +672,13 @@ function CindyContent() {
           style={{
             background:
               toast.type === "success"
-                ? "rgba(0,230,118,0.1)"
-                : "rgba(239,68,68,0.1)",
-            color: toast.type === "success" ? "#00e676" : "#ef4444",
+                ? "rgba(102, 120, 184, 0.1)"
+                : "rgba(196, 72, 106, 0.1)",
+            color: toast.type === "success" ? "#6678b8" : "#c4486a",
             borderColor:
               toast.type === "success"
-                ? "rgba(0,230,118,0.2)"
-                : "rgba(239,68,68,0.2)",
+                ? "rgba(102, 120, 184, 0.2)"
+                : "rgba(196, 72, 106, 0.2)",
             backdropFilter: "blur(12px)",
           }}
         >
@@ -690,9 +690,9 @@ function CindyContent() {
       <header
         className="sticky top-0 z-50 border-b"
         style={{
-          background: "rgba(8,9,16,0.85)",
+          background: "rgba(252, 248, 251, 0.85)",
           backdropFilter: "blur(16px)",
-          borderColor: "rgba(255,255,255,0.06)",
+          borderColor: "rgba(58, 45, 77, 0.06)",
         }}
       >
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-y-3 px-4 sm:px-6 pr-16 sm:pr-20 py-3.5">
@@ -701,9 +701,9 @@ function CindyContent() {
               onClick={() => router.push("/scraper")}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer border active:scale-95 shadow-sm whitespace-nowrap"
               style={{
-                background: "rgba(0,180,216,0.1)",
-                borderColor: "rgba(0,180,216,0.2)",
-                color: "#00b4d8",
+                background: "rgba(154, 116, 192, 0.1)",
+                borderColor: "rgba(154, 116, 192, 0.2)",
+                color: "#9a74c0",
               }}
             >
               <Linkedin size={13} strokeWidth={3} />
@@ -721,11 +721,11 @@ function CindyContent() {
               <div>
                 <p
                   className="text-sm font-bold"
-                  style={{ color: "#e5e7eb", lineHeight: 1.2 }}
+                  style={{ color: "#3a2d4d", lineHeight: 1.2 }}
                 >
                   Cindy
                 </p>
-                <p className="text-[11px]" style={{ color: "#4b5268" }}>
+                <p className="text-[11px]" style={{ color: "#8d80a0" }}>
                   Auto-Reply Engine
                 </p>
               </div>
@@ -746,8 +746,8 @@ function CindyContent() {
         <div
           className="flex items-center gap-1 p-1 rounded-xl w-full max-w-fit overflow-x-auto shadow-sm no-scrollbar"
           style={{
-            background: "rgba(255,255,255,0.03)",
-            border: "1px solid rgba(255,255,255,0.06)",
+            background: "rgba(58, 45, 77, 0.03)",
+            border: "1px solid rgba(58, 45, 77, 0.06)",
             msOverflowStyle: 'none',
             scrollbarWidth: 'none',
           }}
@@ -761,17 +761,17 @@ function CindyContent() {
               style={{
                 background:
                   activeTab === tab.id
-                    ? "rgba(16,185,129,0.1)"
+                    ? "rgba(156, 95, 159, 0.1)"
                     : "transparent",
                 color:
-                  activeTab === tab.id ? "#10b981" : "rgba(255,255,255,0.5)",
+                  activeTab === tab.id ? "#9c5f9f" : "rgba(58, 45, 77, 0.72)",
                 border:
                   activeTab === tab.id
-                    ? "1px solid rgba(16,185,129,0.2)"
+                    ? "1px solid rgba(156, 95, 159, 0.2)"
                     : "1px solid transparent",
               }}
             >
-              <span className={`transition-colors ${activeTab === tab.id ? "text-[#10b981]" : "text-gray-500 group-hover:text-gray-300"}`}>
+              <span className={`transition-colors ${activeTab === tab.id ? "text-[#9c5f9f]" : "text-gray-500 group-hover:text-gray-300"}`}>
                 {tab.icon}
               </span>
               {tab.label}
@@ -781,19 +781,19 @@ function CindyContent() {
                   style={{
                     background:
                       activeTab === tab.id
-                        ? "rgba(16,185,129,0.2)"
-                        : "rgba(255,255,255,0.08)",
+                        ? "rgba(156, 95, 159, 0.2)"
+                        : "rgba(58, 45, 77, 0.08)",
                     color:
                       activeTab === tab.id
-                        ? "#10b981"
-                        : "rgba(255,255,255,0.6)",
+                        ? "#9c5f9f"
+                        : "rgba(58, 45, 77, 0.82)",
                   }}
                 >
                   {tab.count}
                 </span>
               )}
               {tab.id === "escalation" && pendingEscalations > 0 && (
-                <span className="ml-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-500 border border-amber-500/30 shadow-[0_0_10px_rgba(245,158,11,0.2)]">
+                <span className="ml-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-500 border border-amber-500/30 shadow-[0_0_10px_rgba(176, 118, 31, 0.2)]">
                   {pendingEscalations}
                 </span>
               )}
@@ -819,7 +819,7 @@ function CindyContent() {
                   </span>
                 </h1>
                 {(inboxOwner?.name || connectedAccount?.name) && (
-                  <p className="text-xs font-semibold mb-1 flex flex-wrap items-center gap-x-1.5" style={{ color: "#10b981" }}>
+                  <p className="text-xs font-semibold mb-1 flex flex-wrap items-center gap-x-1.5" style={{ color: "#9c5f9f" }}>
                     <span>Inbox of {inboxOwner?.name || connectedAccount?.name}</span>
                     {(inboxOwner?.profileUrl || connectedAccount?.profileUrl) && (
                       <a
@@ -832,13 +832,13 @@ function CindyContent() {
                       </a>
                     )}
                     {inboxOwner && !inboxOwner.sessionMatch && (
-                      <span className="font-normal" style={{ color: "#fbbf24" }}>
+                      <span className="font-normal" style={{ color: "#a86f1c" }}>
                         · this Chrome is logged in to a different account than the one saved for the bots
                       </span>
                     )}
                   </p>
                 )}
-                <p className="text-sm" style={{ color: "#5a5e72" }}>
+                <p className="text-sm" style={{ color: "#82749a" }}>
                   View and reply to unread LinkedIn messages in real-time.
                 </p>
               </div>
@@ -914,8 +914,8 @@ function CindyContent() {
               <div
                 className="flex items-center gap-3 p-4 rounded-xl mb-6 border"
                 style={{
-                  background: "rgba(239,68,68,0.06)",
-                  borderColor: "rgba(239,68,68,0.15)",
+                  background: "rgba(196, 72, 106, 0.06)",
+                  borderColor: "rgba(196, 72, 106, 0.15)",
                 }}
               >
                 <AlertCircle size={18} className="text-red-400" />
@@ -940,8 +940,8 @@ function CindyContent() {
                 <div
                   className="w-20 h-20 rounded-2xl flex items-center justify-center mb-4"
                   style={{
-                    background: "rgba(16,185,129,0.06)",
-                    border: "1px solid rgba(16,185,129,0.12)",
+                    background: "rgba(156, 95, 159, 0.06)",
+                    border: "1px solid rgba(156, 95, 159, 0.12)",
                   }}
                 >
                   <CheckCircle2 size={36} className="text-emerald-400" />
@@ -978,16 +978,16 @@ function CindyContent() {
                 <div
                   className="p-5 rounded-2xl border transition-all"
                   style={{
-                    background: "rgba(0,0,0,0.3)",
-                    borderColor: "rgba(255,255,255,0.06)",
+                    background: "rgba(255, 255, 255, 0.75)",
+                    borderColor: "rgba(58, 45, 77, 0.06)",
                   }}
                   onMouseEnter={(e) =>
                     (e.currentTarget.style.borderColor =
-                      "rgba(16,185,129,0.3)")
+                      "rgba(156, 95, 159, 0.3)")
                   }
                   onMouseLeave={(e) =>
                     (e.currentTarget.style.borderColor =
-                      "rgba(255,255,255,0.06)")
+                      "rgba(58, 45, 77, 0.06)")
                   }
                 >
                   <div className="flex items-start justify-between gap-4">
@@ -1010,9 +1010,9 @@ function CindyContent() {
                             <span
                               className="px-1.5 py-0.5 rounded text-[9px] font-bold"
                               style={{
-                                background: "rgba(245,158,11,0.1)",
-                                color: "#fbbf24",
-                                border: "1px solid rgba(245,158,11,0.2)",
+                                background: "rgba(176, 118, 31, 0.1)",
+                                color: "#a86f1c",
+                                border: "1px solid rgba(176, 118, 31, 0.2)",
                               }}
                             >
                               READ · NO REPLY YET
@@ -1021,9 +1021,9 @@ function CindyContent() {
                             <span
                               className="px-1.5 py-0.5 rounded text-[9px] font-bold"
                               style={{
-                                background: "rgba(59,130,246,0.12)",
-                                color: "#60a5fa",
-                                border: "1px solid rgba(59,130,246,0.2)",
+                                background: "rgba(111, 116, 189, 0.12)",
+                                color: "#6f6ab5",
+                                border: "1px solid rgba(111, 116, 189, 0.2)",
                               }}
                             >
                               UNREAD
@@ -1033,9 +1033,9 @@ function CindyContent() {
                             <span
                               className="px-1.5 py-0.5 rounded text-[9px] font-bold"
                               style={{
-                                background: "rgba(239,68,68,0.1)",
-                                color: "#f87171",
-                                border: "1px solid rgba(239,68,68,0.25)",
+                                background: "rgba(196, 72, 106, 0.1)",
+                                color: "#c4486a",
+                                border: "1px solid rgba(196, 72, 106, 0.25)",
                               }}
                             >
                               {open ? `${handedOver} OF ${parts.length} IN ESCALATIONS` : "HUMAN APPROVAL · IN ESCALATIONS"}
@@ -1060,9 +1060,9 @@ function CindyContent() {
                           onClick={() => handleTabChange("escalation")}
                           className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg font-semibold border transition-all cursor-pointer"
                           style={{
-                            borderColor: "rgba(239,68,68,0.25)",
-                            color: "#f87171",
-                            background: "rgba(239,68,68,0.08)",
+                            borderColor: "rgba(196, 72, 106, 0.25)",
+                            color: "#c4486a",
+                            background: "rgba(196, 72, 106, 0.08)",
                           }}
                         >
                           <AlertTriangle size={12} />
@@ -1077,9 +1077,9 @@ function CindyContent() {
                         id={`preview-btn-${msg.conversationUrn}`}
                         className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg border transition-all cursor-pointer disabled:opacity-50"
                         style={{
-                          borderColor: "rgba(255,255,255,0.1)",
-                          color: "#a1a1aa",
-                          background: "rgba(255,255,255,0.03)",
+                          borderColor: "rgba(58, 45, 77, 0.1)",
+                          color: "#6c5e80",
+                          background: "rgba(58, 45, 77, 0.03)",
                         }}
                         title="Generate only (not sent)"
                       >
@@ -1096,9 +1096,9 @@ function CindyContent() {
                         id={`send-btn-${msg.conversationUrn}`}
                         className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg font-semibold border transition-all cursor-pointer disabled:opacity-50"
                         style={{
-                          background: "rgba(16,185,129,0.12)",
-                          borderColor: "rgba(16,185,129,0.3)",
-                          color: "#10b981",
+                          background: "rgba(156, 95, 159, 0.12)",
+                          borderColor: "rgba(156, 95, 159, 0.3)",
+                          color: "#9c5f9f",
                         }}
                         title={sessionBlocked ? "Reconnect LinkedIn" : "Generate and send reply from your LinkedIn Chrome tab"}
                       >
@@ -1132,8 +1132,8 @@ function CindyContent() {
                       key={i}
                       className="p-4 rounded-xl border"
                       style={{
-                        background: "rgba(16,185,129,0.04)",
-                        borderColor: "rgba(16,185,129,0.12)",
+                        background: "rgba(156, 95, 159, 0.04)",
+                        borderColor: "rgba(156, 95, 159, 0.12)",
                       }}
                     >
                       <div className="flex items-center justify-between mb-2">
@@ -1145,13 +1145,13 @@ function CindyContent() {
                             className="px-1.5 py-0.5 rounded text-[9px] font-bold"
                             style={{
                               background: pr.sent
-                                ? "rgba(16,185,129,0.15)"
-                                : "rgba(250,204,21,0.12)",
-                              color: pr.sent ? "#34d399" : "#fbbf24",
+                                ? "rgba(156, 95, 159, 0.15)"
+                                : "rgba(176, 118, 31, 0.12)",
+                              color: pr.sent ? "#b075b0" : "#a86f1c",
                               border: `1px solid ${
                                 pr.sent
-                                  ? "rgba(16,185,129,0.25)"
-                                  : "rgba(250,204,21,0.2)"
+                                  ? "rgba(156, 95, 159, 0.25)"
+                                  : "rgba(176, 118, 31, 0.2)"
                               }`,
                             }}
                           >
@@ -1182,10 +1182,10 @@ function CindyContent() {
             {convHistory.length > 0 && (
               <div
                 className="mt-6 p-5 rounded-2xl border"
-                style={{ background: "rgba(0,0,0,0.3)", borderColor: "rgba(255,255,255,0.06)" }}
+                style={{ background: "rgba(255, 255, 255, 0.75)", borderColor: "rgba(58, 45, 77, 0.06)" }}
               >
                 <h3 className="font-bold text-white mb-4 flex items-center gap-2">
-                  <Clock size={15} style={{ color: "#10b981" }} /> Conversation History ({convHistory.length})
+                  <Clock size={15} style={{ color: "#9c5f9f" }} /> Conversation History ({convHistory.length})
                 </h3>
                 <div className="space-y-2 max-h-80 overflow-y-auto">
                   {convHistory.map((conv) => (
@@ -1194,18 +1194,18 @@ function CindyContent() {
                       onClick={() => setSelectedConv(selectedConv?.id === conv.id ? null : conv)}
                       className="w-full text-left p-3 rounded-xl border transition-all cursor-pointer"
                       style={{
-                        background: selectedConv?.id === conv.id ? "rgba(16,185,129,0.08)" : "rgba(255,255,255,0.02)",
-                        borderColor: selectedConv?.id === conv.id ? "rgba(16,185,129,0.2)" : "rgba(255,255,255,0.06)",
+                        background: selectedConv?.id === conv.id ? "rgba(156, 95, 159, 0.08)" : "rgba(58, 45, 77, 0.02)",
+                        borderColor: selectedConv?.id === conv.id ? "rgba(156, 95, 159, 0.2)" : "rgba(58, 45, 77, 0.06)",
                       }}
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-semibold text-sm text-white">{conv.sender_name || "Unknown"}</span>
-                        <span className="text-xs" style={{ color: "#475569" }}>
+                        <span className="text-xs" style={{ color: "#82749a" }}>
                           {Math.min((conv.messages ?? []).length, 10)} msgs
                         </span>
                       </div>
                       {(conv.messages ?? []).length > 0 && selectedConv?.id !== conv.id && (
-                        <p className="text-[11px] mt-1.5 truncate" style={{ color: "#4b5268" }}>
+                        <p className="text-[11px] mt-1.5 truncate" style={{ color: "#8d80a0" }}>
                           {conv.messages[conv.messages.length - 1]?.text || ""}
                         </p>
                       )}
@@ -1220,8 +1220,8 @@ function CindyContent() {
                               <div
                                 className="max-w-[80%] px-3 py-2 rounded-xl leading-relaxed"
                                 style={{
-                                  background: msg.role === "cindy" ? "rgba(16,185,129,0.15)" : "rgba(255,255,255,0.05)",
-                                  color: msg.role === "cindy" ? "#10b981" : "#e2e8f0",
+                                  background: msg.role === "cindy" ? "rgba(156, 95, 159, 0.15)" : "rgba(58, 45, 77, 0.05)",
+                                  color: msg.role === "cindy" ? "#9c5f9f" : "#3a2d4d",
                                 }}
                               >
                                 {msg.text}
@@ -1251,7 +1251,7 @@ function CindyContent() {
                   Engine
                 </span>
               </h1>
-              <p className="text-sm" style={{ color: "#5a5e72" }}>
+              <p className="text-sm" style={{ color: "#82749a" }}>
                 When enabled, Cindy checks every {cronInterval} seconds for new unread
                 LinkedIn messages and automatically generates & sends
                 professional replies.
@@ -1262,10 +1262,10 @@ function CindyContent() {
             <div
               className="p-6 rounded-2xl border mb-6"
               style={{
-                background: "rgba(0,0,0,0.3)",
+                background: "rgba(255, 255, 255, 0.75)",
                 borderColor: cronRunning
-                  ? "rgba(16,185,129,0.2)"
-                  : "rgba(255,255,255,0.06)",
+                  ? "rgba(156, 95, 159, 0.2)"
+                  : "rgba(58, 45, 77, 0.06)",
               }}
             >
               <div className="flex items-center justify-between mb-6">
@@ -1274,12 +1274,12 @@ function CindyContent() {
                     className="w-12 h-12 rounded-xl flex items-center justify-center"
                     style={{
                       background: cronRunning
-                        ? "rgba(16,185,129,0.12)"
-                        : "rgba(239,68,68,0.08)",
+                        ? "rgba(156, 95, 159, 0.12)"
+                        : "rgba(196, 72, 106, 0.08)",
                       border: `1px solid ${
                         cronRunning
-                          ? "rgba(16,185,129,0.25)"
-                          : "rgba(239,68,68,0.15)"
+                          ? "rgba(156, 95, 159, 0.25)"
+                          : "rgba(196, 72, 106, 0.15)"
                       }`,
                     }}
                   >
@@ -1300,8 +1300,8 @@ function CindyContent() {
                         ? `Checking for new messages every ${cronInterval} seconds.`
                         : "Start the cron to enable automatic replies."}
                     </p>
-                    <p id="relay-status" className="mt-1 flex items-center gap-1.5 text-xs" style={{ color: relayActive ? "#34d399" : "#f59e0b" }}>
-                      <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: relayActive ? "#34d399" : "#f59e0b" }} />
+                    <p id="relay-status" className="mt-1 flex items-center gap-1.5 text-xs" style={{ color: relayActive ? "#b075b0" : "#b0761f" }}>
+                      <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: relayActive ? "#b075b0" : "#b0761f" }} />
                       {relayActive
                         ? `Chrome extension connected${relayLastSeen ? ` (last seen ${formatTime(relayLastSeen)})` : ""}`
                         : "Chrome extension not connected — the cron only runs while Chrome is open with the extension enabled."}
@@ -1314,7 +1314,7 @@ function CindyContent() {
                   disabled={runningNow}
                   id="cron-run-now-btn"
                   className="px-4 py-3 rounded-xl font-bold text-sm transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2 border"
-                  style={{ background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.12)", color: "#d4d4d8" }}
+                  style={{ background: "rgba(58, 45, 77, 0.04)", borderColor: "rgba(58, 45, 77, 0.12)", color: "#4e3f63" }}
                   title="Check the inbox, reply to new messages and send due follow-ups once, right now"
                 >
                   {runningNow ? <RefreshCw size={16} className="animate-spin" /> : <Zap size={16} />}
@@ -1327,12 +1327,12 @@ function CindyContent() {
                   className="px-6 py-3 rounded-xl font-bold text-sm transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
                   style={{
                     background: cronRunning
-                      ? "rgba(239,68,68,0.08)"
-                      : "rgba(16,185,129,0.1)",
+                      ? "rgba(196, 72, 106, 0.08)"
+                      : "rgba(156, 95, 159, 0.1)",
                     borderColor: cronRunning
-                      ? "rgba(239,68,68,0.2)"
-                      : "rgba(16,185,129,0.3)",
-                    color: cronRunning ? "#ef4444" : "#10b981",
+                      ? "rgba(196, 72, 106, 0.2)"
+                      : "rgba(156, 95, 159, 0.3)",
+                    color: cronRunning ? "#c4486a" : "#9c5f9f",
                   }}
                 >
                   {cronLoading ? (
@@ -1356,8 +1356,8 @@ function CindyContent() {
               <div
                 className="grid grid-cols-3 gap-3 p-4 rounded-xl"
                 style={{
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid rgba(255,255,255,0.04)",
+                  background: "rgba(58, 45, 77, 0.02)",
+                  border: "1px solid rgba(58, 45, 77, 0.04)",
                 }}
               >
                 <div className="text-center">
@@ -1382,7 +1382,7 @@ function CindyContent() {
 
               <CronSettingsManager 
                 botId="cindy" 
-                accentColor="#10b981" 
+                accentColor="#9c5f9f" 
                 onUpdate={fetchCronStatus} 
               />
             </div>
@@ -1390,12 +1390,12 @@ function CindyContent() {
             {/* Activity Log Section */}
             <div
               className="rounded-2xl border overflow-hidden mb-6"
-              style={{ borderColor: "rgba(255,255,255,0.06)" }}
+              style={{ borderColor: "rgba(58, 45, 77, 0.06)" }}
             >
               <div
                 onClick={() => setShowCronLogs(!showCronLogs)}
                 className="w-full flex items-center justify-between px-5 py-4 transition-all cursor-pointer"
-                style={{ background: "rgba(255,255,255,0.03)" }}
+                style={{ background: "rgba(58, 45, 77, 0.03)" }}
                 role="button"
                 tabIndex={0}
               >
@@ -1411,9 +1411,9 @@ function CindyContent() {
                       }}
                       className="flex items-center justify-center p-1.5 rounded-lg transition-all cursor-pointer mr-1"
                       style={{
-                        background: "rgba(239,68,68,0.1)",
-                        color: "#ef4444",
-                        border: "1px solid rgba(239,68,68,0.2)",
+                        background: "rgba(196, 72, 106, 0.1)",
+                        color: "#c4486a",
+                        border: "1px solid rgba(196, 72, 106, 0.2)",
                       }}
                       title="Clear all activity logs"
                     >
@@ -1425,7 +1425,7 @@ function CindyContent() {
               </div>
 
               {showCronLogs && (
-                <div className="max-h-64 overflow-y-auto p-3 space-y-1" style={{ background: "rgba(0,0,0,0.3)" }}>
+                <div className="max-h-64 overflow-y-auto p-3 space-y-1" style={{ background: "rgba(255, 255, 255, 0.75)" }}>
                   {cronLogs.length === 0 ? (
                     <p className="text-xs text-center py-4 text-gray-500">No logs yet.</p>
                   ) : (
@@ -1445,8 +1445,8 @@ function CindyContent() {
             <div
               className="p-6 rounded-2xl border"
               style={{
-                background: "rgba(0,0,0,0.2)",
-                borderColor: "rgba(255,255,255,0.06)",
+                background: "rgba(255, 255, 255, 0.65)",
+                borderColor: "rgba(58, 45, 77, 0.06)",
               }}
             >
               <h3 className="text-sm font-bold text-gray-300 mb-4 flex items-center gap-2">
@@ -1480,16 +1480,16 @@ function CindyContent() {
                     key={item.step}
                     className="flex items-start gap-3 p-3 rounded-xl"
                     style={{
-                      background: "rgba(255,255,255,0.02)",
-                      border: "1px solid rgba(255,255,255,0.04)",
+                      background: "rgba(58, 45, 77, 0.02)",
+                      border: "1px solid rgba(58, 45, 77, 0.04)",
                     }}
                   >
                     <div
                       className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs font-black"
                       style={{
-                        background: "rgba(16,185,129,0.12)",
-                        color: "#10b981",
-                        border: "1px solid rgba(16,185,129,0.2)",
+                        background: "rgba(156, 95, 159, 0.12)",
+                        color: "#9c5f9f",
+                        border: "1px solid rgba(156, 95, 159, 0.2)",
                       }}
                     >
                       {item.step}
@@ -1518,11 +1518,11 @@ function CindyContent() {
                   Base
                 </span>
               </h1>
-              <p className="text-sm" style={{ color: "#5a5e72" }}>
+              <p className="text-sm" style={{ color: "#82749a" }}>
                 Manage company policies, FAQs, and guidelines Cindy uses to answer LinkedIn queries.
               </p>
             </div>
-            <KnowledgeBasePanel botId="cindy" accentColor="#10b981" />
+            <KnowledgeBasePanel botId="cindy" accentColor="#9c5f9f" />
           </div>
         )}
 
@@ -1535,11 +1535,11 @@ function CindyContent() {
                   Escalations
                 </span>
               </h1>
-              <p className="text-sm" style={{ color: "#5a5e72" }}>
+              <p className="text-sm" style={{ color: "#82749a" }}>
                 Conversations Cindy could not handle — requires your attention.
               </p>
             </div>
-            <EscalationPanel botId="cindy" accentColor="#10b981" />
+            <EscalationPanel botId="cindy" accentColor="#9c5f9f" />
           </div>
         )}
 
@@ -1552,11 +1552,11 @@ function CindyContent() {
                   Follow-Ups
                 </span>
               </h1>
-              <p className="text-sm" style={{ color: "#5a5e72" }}>
+              <p className="text-sm" style={{ color: "#82749a" }}>
                 Track unanswered messages and auto-send follow-ups at scheduled intervals.
               </p>
             </div>
-            <FollowUpManager botName="cindy" accentColor="#10b981" />
+            <FollowUpManager botName="cindy" accentColor="#9c5f9f" />
           </div>
         )}
       </main>
@@ -1568,7 +1568,7 @@ function CindyContent() {
         onConfirm={handleClearLogs}
         title="Clear Activity Logs"
         message="Are you sure you want to clear all execution logs for Cindy? This action cannot be undone."
-        color="#ef4444"
+        color="#c4486a"
       />
     </div>
   );
@@ -1581,8 +1581,8 @@ const styles = `
   .bg-mesh {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;
     background-image: 
-      radial-gradient(at 0% 0%, rgba(16,185,129, 0.08) 0, transparent 50%),
-      radial-gradient(at 100% 100%, rgba(5,150,105, 0.05) 0, transparent 50%);
+      radial-gradient(at 0% 0%, rgba(156, 95, 159, 0.08) 0, transparent 50%),
+      radial-gradient(at 100% 100%, rgba(135, 73, 138, 0.05) 0, transparent 50%);
     pointer-events: none;
   }
   
@@ -1600,11 +1600,11 @@ const styles = `
     background: transparent;
   }
   .max-h-64::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(58, 45, 77, 0.05);
     border-radius: 10px;
   }
   .max-h-64::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(58, 45, 77, 0.1);
   }
 `;
 
@@ -1617,8 +1617,8 @@ if (typeof document !== "undefined") {
 export default function CindyPage() {
   return (
     <Suspense fallback={
-      <div style={{ minHeight: "100vh", background: "#080910", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: "#10b981 transparent" }} />
+      <div style={{ minHeight: "100vh", background: "#fcf8fb", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: "#9c5f9f transparent" }} />
       </div>
     }>
       <CindyContent />

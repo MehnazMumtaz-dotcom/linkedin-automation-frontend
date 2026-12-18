@@ -93,11 +93,11 @@ const SCHEDULE_LABELS = ["+2 min", "+5 min", "+10 min", "+20 min", "+30 min"];
 const FOLLOWUP_HOURS = [2 / 60, 5 / 60, 10 / 60, 20 / 60, 30 / 60];
 
 const STATUS_COLOR: Record<string, string> = {
-  active:    "#10b981",
-  paused:    "#f59e0b",
-  stopped:   "#6b7280",
-  completed: "#8b5cf6",
-  replied:   "#3b82f6",
+  active:    "#9c5f9f",
+  paused:    "#b0761f",
+  stopped:   "#82749a",
+  completed: "#8d67b9",
+  replied:   "#6f74bd",
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -238,14 +238,14 @@ function ManualSendDialog({
     <div
       style={{
         position: "fixed", inset: 0, zIndex: 9999,
-        background: "rgba(0,0,0,0.75)", display: "flex",
+        background: "rgba(255, 255, 255, 0.94)", display: "flex",
         alignItems: "center", justifyContent: "center",
         backdropFilter: "blur(6px)",
       }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div style={{
-        background: "rgba(12,15,22,0.98)", border: "1px solid rgba(255,255,255,0.1)",
+        background: "rgba(255, 255, 255, 0.98)", border: "1px solid rgba(58, 45, 77, 0.1)",
         borderRadius: 20, width: "min(580px, 96vw)", maxHeight: "90vh",
         overflow: "auto", padding: 28,
         display: "flex", flexDirection: "column", gap: 20,
@@ -254,16 +254,16 @@ function ManualSendDialog({
         {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div>
-            <div style={{ color: "#fff", fontWeight: 700, fontSize: 17, marginBottom: 3, display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ color: "#3a2d4d", fontWeight: 700, fontSize: 17, marginBottom: 3, display: "flex", alignItems: "center", gap: 8 }}>
               <Send size={16} color={accentColor} />
               Send Follow-up #{followUpNumber}
             </div>
-            <div style={{ color: "rgba(255,255,255,0.35)", fontSize: 12 }}>
-              to <span style={{ color: "rgba(255,255,255,0.7)", fontWeight: 600 }}>{record.userName}</span>
+            <div style={{ color: "rgba(58, 45, 77, 0.57)", fontSize: 12 }}>
+              to <span style={{ color: "rgba(58, 45, 77, 0.92)", fontWeight: 600 }}>{record.userName}</span>
               {" "}· {record.botName} · {record.followUpsSent}/5 sent so far
             </div>
           </div>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(255,255,255,0.35)", padding: 4 }}>
+          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(58, 45, 77, 0.57)", padding: 4 }}>
             <X size={18} />
           </button>
         </div>
@@ -274,10 +274,10 @@ function ManualSendDialog({
             <div key={n} style={{
               flex: 1, height: 4, borderRadius: 4,
               background: n <= record.followUpsSent
-                ? "#10b981"
+                ? "#9c5f9f"
                 : n === followUpNumber
                 ? accentColor
-                : "rgba(255,255,255,0.08)",
+                : "rgba(58, 45, 77, 0.08)",
             }} />
           ))}
         </div>
@@ -286,26 +286,26 @@ function ManualSendDialog({
             const tmpl = templates.find(t => t.followUpNumber === n);
             const delay = tmpl?.delayInHours;
             const label = delay ? (delay < 1 ? `+${Math.round(delay * 60)}m` : delay >= 24 ? `+${Math.round(delay/24)}d` : `+${delay}h`) : SCHEDULE_LABELS[n-1];
-            return <div key={n} style={{ fontSize: 9, color: "rgba(255,255,255,0.2)", textAlign: "center", flex: 1 }}>{label}</div>;
+            return <div key={n} style={{ fontSize: 9, color: "rgba(58, 45, 77, 0.42)", textAlign: "center", flex: 1 }}>{label}</div>;
           })}
         </div>
 
         {/* Template toggle */}
         <div style={{
-          background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)",
+          background: "rgba(58, 45, 77, 0.03)", border: "1px solid rgba(58, 45, 77, 0.08)",
           borderRadius: 12, padding: 14,
         }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-            <div style={{ color: "rgba(255,255,255,0.6)", fontSize: 12, fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}>
+            <div style={{ color: "rgba(58, 45, 77, 0.82)", fontSize: 12, fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}>
               {useCustom ? <><Edit3 size={13} color={accentColor} /> Custom Message</> : <><Eye size={13} color={accentColor} /> Template Message</>}
             </div>
             <button
               onClick={() => setUseCustom(!useCustom)}
               style={{
-                background: useCustom ? `${accentColor}20` : "rgba(255,255,255,0.06)",
-                border: `1px solid ${useCustom ? accentColor + "40" : "rgba(255,255,255,0.1)"}`,
+                background: useCustom ? `${accentColor}20` : "rgba(58, 45, 77, 0.06)",
+                border: `1px solid ${useCustom ? accentColor + "40" : "rgba(58, 45, 77, 0.1)"}`,
                 borderRadius: 7, padding: "4px 10px", cursor: "pointer",
-                color: useCustom ? accentColor : "rgba(255,255,255,0.4)",
+                color: useCustom ? accentColor : "rgba(58, 45, 77, 0.62)",
                 fontSize: 11, fontWeight: 600,
                 display: "flex", alignItems: "center", gap: 5,
               }}
@@ -322,16 +322,16 @@ function ManualSendDialog({
               rows={4}
               style={{
                 width: "100%", boxSizing: "border-box",
-                background: "rgba(255,255,255,0.05)", border: `1px solid ${accentColor}44`,
+                background: "rgba(58, 45, 77, 0.05)", border: `1px solid ${accentColor}44`,
                 borderRadius: 10, padding: "10px 13px",
-                color: "rgba(255,255,255,0.85)", fontSize: 13, lineHeight: 1.6,
+                color: "rgba(58, 45, 77, 0.85)", fontSize: 13, lineHeight: 1.6,
                 resize: "vertical", outline: "none", fontFamily: "inherit",
               }}
             />
           ) : (
             <div style={{
-              background: "rgba(255,255,255,0.04)", borderRadius: 10, padding: "10px 13px",
-              color: "rgba(255,255,255,0.6)", fontSize: 13, lineHeight: 1.6,
+              background: "rgba(58, 45, 77, 0.04)", borderRadius: 10, padding: "10px 13px",
+              color: "rgba(58, 45, 77, 0.82)", fontSize: 13, lineHeight: 1.6,
               borderLeft: `3px solid ${accentColor}`,
             }}>
               {rawText}
@@ -341,13 +341,13 @@ function ManualSendDialog({
 
         {/* Live preview */}
         <div>
-          <div style={{ color: "rgba(255,255,255,0.3)", fontSize: 10, fontWeight: 700, textTransform: "uppercase", marginBottom: 8, letterSpacing: 1 }}>
+          <div style={{ color: "rgba(58, 45, 77, 0.52)", fontSize: 10, fontWeight: 700, textTransform: "uppercase", marginBottom: 8, letterSpacing: 1 }}>
             Message Preview (as sent)
           </div>
           <div style={{
             background: `${accentColor}0d`, border: `1px solid ${accentColor}25`,
             borderRadius: 12, padding: "12px 15px",
-            color: "rgba(255,255,255,0.75)", fontSize: 13, lineHeight: 1.7,
+            color: "rgba(58, 45, 77, 0.97)", fontSize: 13, lineHeight: 1.7,
           }}>
             {preview}
           </div>
@@ -355,9 +355,9 @@ function ManualSendDialog({
 
         {error && (
           <div style={{
-            background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.25)",
+            background: "rgba(196, 72, 106, 0.08)", border: "1px solid rgba(196, 72, 106, 0.25)",
             borderRadius: 10, padding: "10px 14px",
-            color: "#ef4444", fontSize: 12, display: "flex", alignItems: "center", gap: 6,
+            color: "#c4486a", fontSize: 12, display: "flex", alignItems: "center", gap: 6,
           }}>
             <AlertCircle size={13} /> {error}
           </div>
@@ -365,9 +365,9 @@ function ManualSendDialog({
 
         {sentOk && (
           <div style={{
-            background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.25)",
+            background: "rgba(156, 95, 159, 0.08)", border: "1px solid rgba(156, 95, 159, 0.25)",
             borderRadius: 10, padding: "10px 14px",
-            color: "#10b981", fontSize: 12, display: "flex", alignItems: "center", gap: 6,
+            color: "#9c5f9f", fontSize: 12, display: "flex", alignItems: "center", gap: 6,
           }}>
             <CheckCircle2 size={13} /> Message sent successfully!
           </div>
@@ -375,7 +375,7 @@ function ManualSendDialog({
 
         {/* CTA */}
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
-          <button onClick={onClose} style={actionBtn("rgba(255,255,255,0.3)")}>
+          <button onClick={onClose} style={actionBtn("rgba(58, 45, 77, 0.52)")}>
             <X size={12} /> Cancel
           </button>
           <button
@@ -415,50 +415,50 @@ function HistoryModal({
     <div
       style={{
         position: "fixed", inset: 0, zIndex: 9998,
-        background: "rgba(0,0,0,0.7)", display: "flex",
+        background: "rgba(255, 255, 255, 0.94)", display: "flex",
         alignItems: "center", justifyContent: "center",
         backdropFilter: "blur(4px)",
       }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div style={{
-        background: "rgba(12,15,22,0.98)", border: "1px solid rgba(255,255,255,0.1)",
+        background: "rgba(255, 255, 255, 0.98)", border: "1px solid rgba(58, 45, 77, 0.1)",
         borderRadius: 20, width: "min(560px, 95vw)", maxHeight: "85vh", overflow: "auto",
         padding: 28, display: "flex", flexDirection: "column", gap: 20,
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div>
-            <div style={{ color: "#fff", fontWeight: 700, fontSize: 16, display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ color: "#3a2d4d", fontWeight: 700, fontSize: 16, display: "flex", alignItems: "center", gap: 8 }}>
               <User size={15} color={accentColor} /> {record.userName}
             </div>
-            <div style={{ color: "rgba(255,255,255,0.3)", fontSize: 12, marginTop: 3 }}>
+            <div style={{ color: "rgba(58, 45, 77, 0.52)", fontSize: 12, marginTop: 3 }}>
               {record.botName} · started {formatDate(record.createdAt)}
             </div>
           </div>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(255,255,255,0.35)", padding: 4 }}>
+          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(58, 45, 77, 0.57)", padding: 4 }}>
             <X size={18} />
           </button>
         </div>
 
         {/* Original message */}
         <div style={{
-          background: "rgba(255,255,255,0.03)", borderRadius: 12, padding: 14,
+          background: "rgba(58, 45, 77, 0.03)", borderRadius: 12, padding: 14,
           borderLeft: `3px solid ${accentColor}`,
         }}>
-          <div style={{ color: "rgba(255,255,255,0.25)", fontSize: 10, fontWeight: 700, marginBottom: 6, textTransform: "uppercase", letterSpacing: 1 }}>
+          <div style={{ color: "rgba(58, 45, 77, 0.47)", fontSize: 10, fontWeight: 700, marginBottom: 6, textTransform: "uppercase", letterSpacing: 1 }}>
             Original Message
           </div>
-          <div style={{ color: "rgba(255,255,255,0.65)", fontSize: 13, lineHeight: 1.6 }}>
+          <div style={{ color: "rgba(58, 45, 77, 0.87)", fontSize: 13, lineHeight: 1.6 }}>
             {record.originalMessageText}
           </div>
-          <div style={{ color: "rgba(255,255,255,0.2)", fontSize: 11, marginTop: 6 }}>
+          <div style={{ color: "rgba(58, 45, 77, 0.42)", fontSize: 11, marginTop: 6 }}>
             Sent {formatDate(record.originalMessageSentAt)}
           </div>
         </div>
 
         {/* Timeline */}
         <div>
-          <div style={{ color: "rgba(255,255,255,0.4)", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1, marginBottom: 14 }}>
+          <div style={{ color: "rgba(58, 45, 77, 0.62)", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1, marginBottom: 14 }}>
             Follow-up Timeline
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -475,29 +475,29 @@ function HistoryModal({
                 <div key={num} style={{ display: "flex", alignItems: "center", gap: 12, opacity: sent || isCurrent ? 1 : 0.35 }}>
                   <div style={{
                     width: 30, height: 30, borderRadius: "50%", flexShrink: 0,
-                    background: sent ? "rgba(16,185,129,0.12)" : isCurrent ? `${accentColor}18` : "rgba(255,255,255,0.05)",
-                    border: `1.5px solid ${sent ? "#10b981" : isCurrent ? accentColor : "rgba(255,255,255,0.1)"}`,
+                    background: sent ? "rgba(156, 95, 159, 0.12)" : isCurrent ? `${accentColor}18` : "rgba(58, 45, 77, 0.05)",
+                    border: `1.5px solid ${sent ? "#9c5f9f" : isCurrent ? accentColor : "rgba(58, 45, 77, 0.1)"}`,
                     display: "flex", alignItems: "center", justifyContent: "center",
                   }}>
                     {sent ? (
-                      <CheckCircle2 size={14} color="#10b981" />
+                      <CheckCircle2 size={14} color="#9c5f9f" />
                     ) : (
-                      <span style={{ color: isCurrent ? accentColor : "rgba(255,255,255,0.25)", fontSize: 11, fontWeight: 700 }}>{num}</span>
+                      <span style={{ color: isCurrent ? accentColor : "rgba(58, 45, 77, 0.47)", fontSize: 11, fontWeight: 700 }}>{num}</span>
                     )}
                   </div>
                   <div style={{ flex: 1 }}>
-                    <div style={{ color: sent ? "rgba(255,255,255,0.75)" : isCurrent ? "#fff" : "rgba(255,255,255,0.3)", fontSize: 13, fontWeight: isCurrent ? 600 : 400 }}>
+                    <div style={{ color: sent ? "rgba(58, 45, 77, 0.97)" : isCurrent ? "#3a2d4d" : "rgba(58, 45, 77, 0.52)", fontSize: 13, fontWeight: isCurrent ? 600 : 400 }}>
                       Follow-up #{num} · {(() => {
                         const delay = tmpl?.delayInHours;
                         return delay !== undefined ? (delay < 1 ? `+${Math.round(delay * 60)} min` : delay >= 24 ? `+${(delay/24).toFixed(1)} days` : `+${delay} hours`) : SCHEDULE_LABELS[num - 1];
                       })()}
                       {isCurrent && <span style={{ marginLeft: 8, background: `${accentColor}20`, color: accentColor, fontSize: 10, padding: "2px 7px", borderRadius: 5, fontWeight: 700 }}>NEXT</span>}
                     </div>
-                    <div style={{ color: "rgba(255,255,255,0.2)", fontSize: 11, marginTop: 2 }}>
+                    <div style={{ color: "rgba(58, 45, 77, 0.42)", fontSize: 11, marginTop: 2 }}>
                       {sent ? `Sent around ${formatDate(scheduledAt)}` : `Scheduled for ${formatDate(scheduledAt)}`}
                     </div>
                   </div>
-                  {sent && <CheckCircle2 size={13} color="#10b981" />}
+                  {sent && <CheckCircle2 size={13} color="#9c5f9f" />}
                 </div>
               );
             })}
@@ -506,11 +506,11 @@ function HistoryModal({
 
         {record.replyReceived && (
           <div style={{
-            background: "rgba(16,185,129,0.07)", border: "1px solid rgba(16,185,129,0.2)",
+            background: "rgba(156, 95, 159, 0.07)", border: "1px solid rgba(156, 95, 159, 0.2)",
             borderRadius: 10, padding: 12, display: "flex", alignItems: "center", gap: 8,
           }}>
-            <CheckCircle2 size={15} color="#10b981" />
-            <div style={{ color: "#10b981", fontSize: 13, fontWeight: 600 }}>
+            <CheckCircle2 size={15} color="#9c5f9f" />
+            <div style={{ color: "#9c5f9f", fontSize: 13, fontWeight: 600 }}>
               Reply received {record.replyReceivedAt ? `on ${formatDate(record.replyReceivedAt)}` : ""}
             </div>
           </div>
@@ -518,26 +518,26 @@ function HistoryModal({
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {record.status === "active" && (
-            <button onClick={() => { onAction(record.id, "pause"); onClose(); }} style={actionBtn("#f59e0b")}>
+            <button onClick={() => { onAction(record.id, "pause"); onClose(); }} style={actionBtn("#b0761f")}>
               <Pause size={11} /> Pause
             </button>
           )}
           {record.status === "paused" && (
-            <button onClick={() => { onAction(record.id, "resume"); onClose(); }} style={actionBtn("#10b981")}>
+            <button onClick={() => { onAction(record.id, "resume"); onClose(); }} style={actionBtn("#9c5f9f")}>
               <Play size={11} /> Resume
             </button>
           )}
           {(record.status === "active" || record.status === "paused") && (
-            <button onClick={() => { onAction(record.id, "stop"); onClose(); }} style={actionBtn("#ef4444")}>
+            <button onClick={() => { onAction(record.id, "stop"); onClose(); }} style={actionBtn("#c4486a")}>
               <StopCircle size={11} /> Stop
             </button>
           )}
           {record.status !== "replied" && (
-            <button onClick={() => { onAction(record.id, "mark-replied"); onClose(); }} style={actionBtn("#3b82f6")}>
+            <button onClick={() => { onAction(record.id, "mark-replied"); onClose(); }} style={actionBtn("#6f74bd")}>
               <CheckCircle2 size={11} /> Mark Replied
             </button>
           )}
-          <button onClick={() => { onAction(record.id, "restart"); onClose(); }} style={actionBtn("#8b5cf6")}>
+          <button onClick={() => { onAction(record.id, "restart"); onClose(); }} style={actionBtn("#8d67b9")}>
             <RotateCcw size={11} /> Restart
           </button>
         </div>
@@ -605,8 +605,8 @@ export function FollowUpManager({ botName, accentColor }: Props) {
     }, TOAST_DURATION);
   }, []);
 
-  const cardBg  = "rgba(255,255,255,0.03)";
-  const border  = "rgba(255,255,255,0.08)";
+  const cardBg  = "rgba(58, 45, 77, 0.03)";
+  const border  = "rgba(58, 45, 77, 0.08)";
   const a22     = accentColor + "22";
   const a44     = accentColor + "44";
 
@@ -858,28 +858,28 @@ export function FollowUpManager({ botName, accentColor }: Props) {
               overflow: "hidden",
               animation: "fu-toast-in 0.3s cubic-bezier(0.34,1.56,0.64,1) both",
               boxShadow: toast.ok
-                ? "0 16px 48px rgba(0,0,0,0.6), 0 0 0 1px rgba(16,185,129,0.25)"
-                : "0 16px 48px rgba(0,0,0,0.6), 0 0 0 1px rgba(239,68,68,0.25)",
+                ? "0 16px 48px rgba(255, 255, 255, 0.94), 0 0 0 1px rgba(156, 95, 159, 0.25)"
+                : "0 16px 48px rgba(255, 255, 255, 0.94), 0 0 0 1px rgba(196, 72, 106, 0.25)",
               backdropFilter: "blur(24px)",
-              background: toast.ok ? "rgba(8,20,16,0.97)" : "rgba(22,8,8,0.97)",
+              background: toast.ok ? "rgba(255, 255, 255, 0.97)" : "rgba(253, 240, 243, 0.97)",
             }}
           >
             {/* Body */}
             <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 14px 14px 16px" }}>
               <div style={{
                 width: 34, height: 34, borderRadius: "50%", flexShrink: 0,
-                background: toast.ok ? "rgba(16,185,129,0.15)" : "rgba(239,68,68,0.15)",
-                border: `1.5px solid ${toast.ok ? "rgba(16,185,129,0.35)" : "rgba(239,68,68,0.35)"}`,
+                background: toast.ok ? "rgba(156, 95, 159, 0.15)" : "rgba(196, 72, 106, 0.15)",
+                border: `1.5px solid ${toast.ok ? "rgba(156, 95, 159, 0.35)" : "rgba(196, 72, 106, 0.35)"}`,
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}>
                 {toast.ok
-                  ? <CheckCircle2 size={16} color="#10b981" />
-                  : <AlertCircle  size={16} color="#ef4444" />}
+                  ? <CheckCircle2 size={16} color="#9c5f9f" />
+                  : <AlertCircle  size={16} color="#c4486a" />}
               </div>
 
               <span style={{
                 flex: 1, fontSize: 13, fontWeight: 600, lineHeight: 1.45,
-                color: toast.ok ? "#d1fae5" : "#fee2e2",
+                color: toast.ok ? "#f4e7f4" : "#fbe9ee",
               }}>
                 {toast.msg}
               </span>
@@ -888,26 +888,26 @@ export function FollowUpManager({ botName, accentColor }: Props) {
                 onClick={() => setToast(null)}
                 style={{
                   background: "none", border: "none", cursor: "pointer",
-                  color: "rgba(255,255,255,0.3)", padding: "3px", flexShrink: 0,
+                  color: "rgba(58, 45, 77, 0.52)", padding: "3px", flexShrink: 0,
                   display: "flex", alignItems: "center",
                   transition: "color 0.15s",
                 }}
-                onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "rgba(255,255,255,0.7)")}
-                onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "rgba(255,255,255,0.3)")}
+                onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "rgba(58, 45, 77, 0.92)")}
+                onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = "rgba(58, 45, 77, 0.52)")}
               >
                 <X size={15} />
               </button>
             </div>
 
             {/* Countdown progress bar */}
-            <div style={{ height: 3, background: "rgba(255,255,255,0.05)" }}>
+            <div style={{ height: 3, background: "rgba(58, 45, 77, 0.05)" }}>
               <div style={{
                 height: "100%",
                 width: `${toastProgress}%`,
                 transition: "width 50ms linear",
                 background: toast.ok
-                  ? "linear-gradient(90deg, #059669, #10b981, #34d399)"
-                  : "linear-gradient(90deg, #dc2626, #ef4444, #f87171)",
+                  ? "linear-gradient(90deg, #87498a, #9c5f9f, #b075b0)"
+                  : "linear-gradient(90deg, #ad3657, #c4486a, #c4486a)",
               }} />
             </div>
           </div>
@@ -920,11 +920,11 @@ export function FollowUpManager({ botName, accentColor }: Props) {
           transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
         .fu-input:hover {
-          background: rgba(255, 255, 255, 0.08) !important;
-          border-color: rgba(255, 255, 255, 0.15) !important;
+          background: rgba(58, 45, 77, 0.08) !important;
+          border-color: rgba(58, 45, 77, 0.37) !important;
         }
         .fu-input:focus {
-          background: rgba(255, 255, 255, 0.09) !important;
+          background: rgba(58, 45, 77, 0.09) !important;
           border-color: ${accentColor} !important;
           box-shadow: 0 0 0 3px ${accentColor}18;
           transform: translateY(-1px);
@@ -944,13 +944,13 @@ export function FollowUpManager({ botName, accentColor }: Props) {
           transition: all 0.3s ease;
         }
         .fu-card:hover {
-          border-color: rgba(255, 255, 255, 0.15) !important;
-          background: rgba(255, 255, 255, 0.045) !important;
+          border-color: rgba(58, 45, 77, 0.37) !important;
+          background: rgba(58, 45, 77, 0.045) !important;
           transform: translateY(-2px);
-          box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+          box-shadow: 0 8px 24px rgba(103, 72, 138, 0.044);
         }
         select option {
-          background: #12141f;
+          background: #ffffff;
           color: white;
         }
         @keyframes fu-slide {
@@ -964,13 +964,13 @@ export function FollowUpManager({ botName, accentColor }: Props) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <Clock size={18} color={accentColor} />
-          <span style={{ color: "rgba(255,255,255,0.9)", fontWeight: 700, fontSize: 15 }}>Follow-up Manager</span>
+          <span style={{ color: "rgba(58, 45, 77, 0.9)", fontWeight: 700, fontSize: 15 }}>Follow-up Manager</span>
           <span style={{
-            background: "rgba(16,185,129,0.12)", color: "#10b981",
+            background: "rgba(156, 95, 159, 0.12)", color: "#9c5f9f",
             fontSize: 10, fontWeight: 700, borderRadius: 20, padding: "2px 9px",
             display: "flex", alignItems: "center", gap: 4,
           }}>
-            <Zap size={9} fill="#10b981" /> AUTO · runs with inbox cron
+            <Zap size={9} fill="#9c5f9f" /> AUTO · runs with inbox cron
           </span>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
@@ -993,9 +993,9 @@ export function FollowUpManager({ botName, accentColor }: Props) {
             onClick={() => loadRecords()}
             disabled={loading}
             style={{
-              background: "rgba(255,255,255,0.04)", border: `1px solid ${border}`,
+              background: "rgba(58, 45, 77, 0.04)", border: `1px solid ${border}`,
               borderRadius: 8, padding: "7px 10px", cursor: "pointer",
-              color: "rgba(255,255,255,0.4)", display: "flex", alignItems: "center",
+              color: "rgba(58, 45, 77, 0.62)", display: "flex", alignItems: "center",
             }}
           >
             <RefreshCw size={12} style={{ animation: loading ? "spin 1s linear infinite" : "none" }} />
@@ -1006,9 +1006,9 @@ export function FollowUpManager({ botName, accentColor }: Props) {
               onClick={() => setDeleteResolvedConfirmOpen(true)}
               disabled={deletingBulk}
               style={{
-                background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)",
+                background: "rgba(196, 72, 106, 0.08)", border: "1px solid rgba(196, 72, 106, 0.2)",
                 borderRadius: 8, padding: "7px 12px", cursor: "pointer",
-                color: "#ef4444", fontSize: 12, fontWeight: 600,
+                color: "#c4486a", fontSize: 12, fontWeight: 600,
                 display: "flex", alignItems: "center", gap: 6,
                 opacity: deletingBulk ? 0.6 : 1,
               }}
@@ -1022,17 +1022,17 @@ export function FollowUpManager({ botName, accentColor }: Props) {
       {/* ── Stats bar ── */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10 }}>
         {([
-          { label: "Active Threads",  value: stats.active,      color: "#10b981", bg: "rgba(16,185,129,0.07)" },
-          { label: "Replied Today",   value: stats.repliedToday, color: "#3b82f6", bg: "rgba(59,130,246,0.07)" },
-          { label: "No Reply (Final)", value: stats.overdue,    color: "#8b5cf6", bg: "rgba(139,92,246,0.07)" },
-          { label: "Paused",          value: stats.paused,      color: "#f59e0b", bg: "rgba(245,158,11,0.07)" },
+          { label: "Active Threads",  value: stats.active,      color: "#9c5f9f", bg: "rgba(156, 95, 159, 0.07)" },
+          { label: "Replied Today",   value: stats.repliedToday, color: "#6f74bd", bg: "rgba(111, 116, 189, 0.07)" },
+          { label: "No Reply (Final)", value: stats.overdue,    color: "#8d67b9", bg: "rgba(141, 103, 185, 0.07)" },
+          { label: "Paused",          value: stats.paused,      color: "#b0761f", bg: "rgba(176, 118, 31, 0.07)" },
         ] as const).map((s) => (
           <div key={s.label} style={{
             background: s.bg, border: `1px solid ${s.color}22`,
             borderRadius: 14, padding: "14px 16px",
           }}>
             <div style={{ color: s.color, fontSize: 26, fontWeight: 800, lineHeight: 1 }}>{s.value}</div>
-            <div style={{ color: "rgba(255,255,255,0.35)", fontSize: 11, marginTop: 5 }}>{s.label}</div>
+            <div style={{ color: "rgba(58, 45, 77, 0.57)", fontSize: 11, marginTop: 5 }}>{s.label}</div>
           </div>
         ))}
       </div>
@@ -1041,10 +1041,10 @@ export function FollowUpManager({ botName, accentColor }: Props) {
       <div style={{ display: "flex", gap: 6 }}>
         {sectionTabs.map((t) => (
           <button key={t.id} onClick={() => setSection(t.id)} style={{
-            background: section === t.id ? a22 : "rgba(255,255,255,0.03)",
+            background: section === t.id ? a22 : "rgba(58, 45, 77, 0.03)",
             border: `1px solid ${section === t.id ? a44 : border}`,
             borderRadius: 9, padding: "7px 15px", cursor: "pointer",
-            color: section === t.id ? accentColor : "rgba(255,255,255,0.4)",
+            color: section === t.id ? accentColor : "rgba(58, 45, 77, 0.62)",
             fontSize: 12, fontWeight: 600,
             display: "flex", alignItems: "center", gap: 6,
           }}>
@@ -1063,18 +1063,18 @@ export function FollowUpManager({ botName, accentColor }: Props) {
               const isActive = statusFilter === f;
               return (
                 <button key={f} onClick={() => setStatusFilter(f)} style={{
-                  background: isActive ? `${col}18` : "rgba(255,255,255,0.03)",
+                  background: isActive ? `${col}18` : "rgba(58, 45, 77, 0.03)",
                   border: `1px solid ${isActive ? col + "44" : border}`,
                   borderRadius: 7, padding: "4px 12px", cursor: "pointer",
-                  color: isActive ? col : "rgba(255,255,255,0.3)",
+                  color: isActive ? col : "rgba(58, 45, 77, 0.52)",
                   fontSize: 11, fontWeight: 700, textTransform: "capitalize",
                   display: "flex", alignItems: "center", gap: 6,
                 }}>
                   {f === "all" ? "All" : STATUS_LABEL[f]}
                   <span style={{ 
-                    background: isActive ? `${col}33` : "rgba(255,255,255,0.06)",
+                    background: isActive ? `${col}33` : "rgba(58, 45, 77, 0.06)",
                     fontSize: 9, padding: "1px 5px", borderRadius: 4,
-                    color: isActive ? col : "rgba(255,255,255,0.25)"
+                    color: isActive ? col : "rgba(58, 45, 77, 0.47)"
                   }}>{counts[f] || 0}</span>
                 </button>
               );
@@ -1085,13 +1085,13 @@ export function FollowUpManager({ botName, accentColor }: Props) {
           {loading && records.length === 0 ? (
             <div style={{ textAlign: "center", padding: 40, display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
               <RefreshCw size={22} color={accentColor} style={{ animation: "spin 0.9s linear infinite", opacity: 0.6 }} />
-              <span style={{ color: "rgba(255,255,255,0.25)", fontSize: 13 }}>Loading follow-ups…</span>
+              <span style={{ color: "rgba(58, 45, 77, 0.47)", fontSize: 13 }}>Loading follow-ups…</span>
             </div>
           ) : records.length === 0 ? (
             <div style={{
               background: cardBg, border: `1px dashed ${border}`,
               borderRadius: 14, padding: 40, textAlign: "center",
-              color: "rgba(255,255,255,0.2)", fontSize: 13,
+              color: "rgba(58, 45, 77, 0.42)", fontSize: 13,
             }}>
               No follow-up threads found. They&apos;re created automatically when a bot sends an &ldquo;expecting reply&rdquo; message.
             </div>
@@ -1107,8 +1107,8 @@ export function FollowUpManager({ botName, accentColor }: Props) {
 
                 return (
                   <div key={r.id} className="fu-card" style={{
-                    background: isOverdue ? "rgba(239,68,68,0.03)" : cardBg,
-                    border: `1px solid ${isOverdue ? "rgba(239,68,68,0.2)" : border}`,
+                    background: isOverdue ? "rgba(196, 72, 106, 0.03)" : cardBg,
+                    border: `1px solid ${isOverdue ? "rgba(196, 72, 106, 0.2)" : border}`,
                     borderRadius: 16, overflow: "hidden",
                     opacity: isActioning ? 0.7 : 1,
                     transition: "opacity 0.15s ease",
@@ -1127,11 +1127,11 @@ export function FollowUpManager({ botName, accentColor }: Props) {
 
                       {/* Name + contact */}
                       <div style={{ flex: "1 1 140px", minWidth: 0 }}>
-                        <div style={{ color: "rgba(255,255,255,0.95)", fontWeight: 700, fontSize: 13.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        <div style={{ color: "rgba(58, 45, 77, 0.95)", fontWeight: 700, fontSize: 13.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                           {r.userName}
                         </div>
                         {r.contactInfo && (
-                          <div style={{ color: "rgba(255,255,255,0.35)", fontSize: 11.5, marginTop: 1 }}>{r.contactInfo}</div>
+                          <div style={{ color: "rgba(58, 45, 77, 0.57)", fontSize: 11.5, marginTop: 1 }}>{r.contactInfo}</div>
                         )}
                       </div>
 
@@ -1150,12 +1150,12 @@ export function FollowUpManager({ botName, accentColor }: Props) {
                           {[1,2,3,4,5].map((n) => (
                             <div key={n} style={{
                               width: 6, height: 6, borderRadius: "50%",
-                              background: n <= r.followUpsSent ? "#10b981" : "rgba(255,255,255,0.12)",
-                              boxShadow: n <= r.followUpsSent ? "0 0 8px rgba(16,185,129,0.3)" : "none",
+                              background: n <= r.followUpsSent ? "#9c5f9f" : "rgba(58, 45, 77, 0.12)",
+                              boxShadow: n <= r.followUpsSent ? "0 0 8px rgba(156, 95, 159, 0.3)" : "none",
                             }} />
                           ))}
                         </div>
-                        <div style={{ color: "rgba(255,255,255,0.25)", fontSize: 10, fontWeight: 600 }}>
+                        <div style={{ color: "rgba(58, 45, 77, 0.47)", fontSize: 10, fontWeight: 600 }}>
                           {r.followUpsSent}/5 sent
                         </div>
                       </div>
@@ -1164,17 +1164,17 @@ export function FollowUpManager({ botName, accentColor }: Props) {
                       <div style={{ flexShrink: 0, textAlign: "right", minWidth: 90 }}>
                         {r.status === "active" && r.followUpsSent < 5 ? (
                           <>
-                            <div style={{ color: isOverdue ? "#ef4444" : "rgba(255,255,255,0.7)", fontSize: 13, fontWeight: 700 }}>
+                            <div style={{ color: isOverdue ? "#c4486a" : "rgba(58, 45, 77, 0.92)", fontSize: 13, fontWeight: 700 }}>
                               {isOverdue
                                 ? "Overdue"
                                 : new Date(r.nextFollowupScheduledAt) > new Date()
                                   ? formatRelative(r.nextFollowupScheduledAt)
                                   : "Due now"}
                             </div>
-                            <div style={{ color: "rgba(255,255,255,0.2)", fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.5 }}>next follow-up</div>
+                            <div style={{ color: "rgba(58, 45, 77, 0.42)", fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.5 }}>next follow-up</div>
                           </>
                         ) : (
-                          <div style={{ color: "rgba(255,255,255,0.15)", fontSize: 12, fontWeight: 600 }}>
+                          <div style={{ color: "rgba(58, 45, 77, 0.37)", fontSize: 12, fontWeight: 600 }}>
                             {r.status === "replied" ? "✓ Replied" : "Archived"}
                           </div>
                         )}
@@ -1186,8 +1186,8 @@ export function FollowUpManager({ botName, accentColor }: Props) {
                           <RefreshCw size={14} color={accentColor} style={{ animation: "spin 0.8s linear infinite", opacity: 0.7 }} />
                         ) : (
                           <>
-                            {r.status === "active"  && <button onClick={() => doAction(r.id, "pause")}  title="Pause"  className="fu-btn" style={iconBtn("#f59e0b")}><Pause      size={12} /></button>}
-                            {r.status === "paused"  && <button onClick={() => doAction(r.id, "resume")} title="Resume" className="fu-btn" style={iconBtn("#10b981")}><Play       size={12} /></button>}
+                            {r.status === "active"  && <button onClick={() => doAction(r.id, "pause")}  title="Pause"  className="fu-btn" style={iconBtn("#b0761f")}><Pause      size={12} /></button>}
+                            {r.status === "paused"  && <button onClick={() => doAction(r.id, "resume")} title="Resume" className="fu-btn" style={iconBtn("#9c5f9f")}><Play       size={12} /></button>}
                             {canSend && (
                               <button
                                 onClick={() => setSendRecord(r)}
@@ -1204,14 +1204,14 @@ export function FollowUpManager({ botName, accentColor }: Props) {
                               </button>
                             )}
                             {(r.status === "active" || r.status === "paused") && (
-                              <button onClick={() => doAction(r.id, "stop")} title="Stop" className="fu-btn" style={iconBtn("#ef4444")}><StopCircle size={12} /></button>
+                              <button onClick={() => doAction(r.id, "stop")} title="Stop" className="fu-btn" style={iconBtn("#c4486a")}><StopCircle size={12} /></button>
                             )}
-                            <button onClick={() => doAction(r.id, "mark-replied")} title="Mark Replied" className="fu-btn" style={iconBtn("#3b82f6")}><CheckCircle2 size={12} /></button>
+                            <button onClick={() => doAction(r.id, "mark-replied")} title="Mark Replied" className="fu-btn" style={iconBtn("#6f74bd")}><CheckCircle2 size={12} /></button>
                             {["replied", "completed", "stopped"].includes(r.status) && (
-                              <button onClick={() => setDeleteRecordId(r.id)} title="Delete record" className="fu-btn" style={iconBtn("#ef4444")}><Trash2 size={12} /></button>
+                              <button onClick={() => setDeleteRecordId(r.id)} title="Delete record" className="fu-btn" style={iconBtn("#c4486a")}><Trash2 size={12} /></button>
                             )}
-                            <button onClick={() => setHistoryRecord(r)} title="View History"             className="fu-btn" style={iconBtn("rgba(255,255,255,0.35)")}><History size={12} /></button>
-                            <button onClick={() => setExpandedId(isExpanded ? null : r.id)} title="Expand" className="fu-btn" style={{ ...iconBtn("rgba(255,255,255,0.25)"), background: isExpanded ? "rgba(255,255,255,0.1)" : "transparent" }}>
+                            <button onClick={() => setHistoryRecord(r)} title="View History"             className="fu-btn" style={iconBtn("rgba(58, 45, 77, 0.57)")}><History size={12} /></button>
+                            <button onClick={() => setExpandedId(isExpanded ? null : r.id)} title="Expand" className="fu-btn" style={{ ...iconBtn("rgba(58, 45, 77, 0.47)"), background: isExpanded ? "rgba(58, 45, 77, 0.1)" : "transparent" }}>
                               {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                             </button>
                           </>
@@ -1223,33 +1223,33 @@ export function FollowUpManager({ botName, accentColor }: Props) {
                     {isExpanded && (
                       <div style={{
                         borderTop: `1px solid ${border}`, padding: "16px 18px",
-                        background: "rgba(255,255,255,0.012)",
+                        background: "rgba(58, 45, 77, 0.012)",
                         display: "flex", flexDirection: "column", gap: 12,
                       }}>
-                        <div style={{ color: "rgba(255,255,255,0.25)", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: 1 }}>
+                        <div style={{ color: "rgba(58, 45, 77, 0.47)", fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: 1 }}>
                           Original Message
                         </div>
                         <div style={{
-                          color: "rgba(255,255,255,0.6)", fontSize: 12.5, lineHeight: 1.7,
+                          color: "rgba(58, 45, 77, 0.82)", fontSize: 12.5, lineHeight: 1.7,
                           borderLeft: `2.5px solid ${accentColor}40`, paddingLeft: 16,
                           fontStyle: "italic",
                         }}>
                           &ldquo;{r.originalMessageText}&rdquo;
                         </div>
                         <div style={{ display: "flex", gap: 24, flexWrap: "wrap", marginTop: 4 }}>
-                          <div style={{ color: "rgba(255,255,255,0.25)", fontSize: 11 }}>
-                            Sent: <span style={{ color: "rgba(255,255,255,0.6)", fontWeight: 600 }}>{formatDate(r.originalMessageSentAt)}</span>
+                          <div style={{ color: "rgba(58, 45, 77, 0.47)", fontSize: 11 }}>
+                            Sent: <span style={{ color: "rgba(58, 45, 77, 0.82)", fontWeight: 600 }}>{formatDate(r.originalMessageSentAt)}</span>
                           </div>
                           {r.lastFollowupSentAt && (
-                            <div style={{ color: "rgba(255,255,255,0.25)", fontSize: 11 }}>
-                              Last follow-up: <span style={{ color: "rgba(255,255,255,0.6)", fontWeight: 600 }}>{formatDate(r.lastFollowupSentAt)}</span>
+                            <div style={{ color: "rgba(58, 45, 77, 0.47)", fontSize: 11 }}>
+                              Last follow-up: <span style={{ color: "rgba(58, 45, 77, 0.82)", fontWeight: 600 }}>{formatDate(r.lastFollowupSentAt)}</span>
                             </div>
                           )}
                         </div>
-                        {r.notes && <div style={{ color: "rgba(255,255,255,0.3)", fontSize: 12, fontStyle: "italic", background: "rgba(255,255,255,0.03)", padding: "8px 12px", borderRadius: 8 }}>{r.notes}</div>}
+                        {r.notes && <div style={{ color: "rgba(58, 45, 77, 0.52)", fontSize: 12, fontStyle: "italic", background: "rgba(58, 45, 77, 0.03)", padding: "8px 12px", borderRadius: 8 }}>{r.notes}</div>}
                         <div style={{ display: "flex", gap: 10, marginTop: 4 }}>
-                          <button onClick={() => doAction(r.id, "restart")} className="fu-btn" style={{ ...actionBtn("#8b5cf6"), borderRadius: 10, padding: "8px 16px" }}><RotateCcw size={12} strokeWidth={2.5} /> Restart Sequence</button>
-                          <button onClick={() => setDeleteRecordId(r.id)}         className="fu-btn" style={{ ...actionBtn("#ef4444"), borderRadius: 10, padding: "8px 16px" }}><Trash2    size={12} strokeWidth={2.5} /> Delete Thread</button>
+                          <button onClick={() => doAction(r.id, "restart")} className="fu-btn" style={{ ...actionBtn("#8d67b9"), borderRadius: 10, padding: "8px 16px" }}><RotateCcw size={12} strokeWidth={2.5} /> Restart Sequence</button>
+                          <button onClick={() => setDeleteRecordId(r.id)}         className="fu-btn" style={{ ...actionBtn("#c4486a"), borderRadius: 10, padding: "8px 16px" }}><Trash2    size={12} strokeWidth={2.5} /> Delete Thread</button>
                         </div>
                       </div>
                     )}
@@ -1265,23 +1265,23 @@ export function FollowUpManager({ botName, accentColor }: Props) {
       {section === "rules" && (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{
-            background: "rgba(255,255,255,0.025)", border: `1px solid ${border}`,
+            background: "rgba(58, 45, 77, 0.025)", border: `1px solid ${border}`,
             borderRadius: 12, padding: "13px 16px", fontSize: 12,
-            color: "rgba(255,255,255,0.4)", lineHeight: 1.65,
+            color: "rgba(58, 45, 77, 0.62)", lineHeight: 1.65,
           }}>
             Define keywords or phrases that, when present in a <em>sent</em> message, automatically start a follow-up sequence for that user.
             <br />Example: <code style={{ color: accentColor }}>can you confirm</code>, <code style={{ color: accentColor }}>please let me know</code>, <code style={{ color: accentColor }}>waiting to hear</code>
           </div>
 
-          <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", background: "rgba(255,255,255,0.02)", padding: 12, borderRadius: 14, border: `1px solid ${border}` }}>
+          <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", background: "rgba(58, 45, 77, 0.02)", padding: 12, borderRadius: 14, border: `1px solid ${border}` }}>
             <div style={{ position: "relative", flexShrink: 0 }}>
               <select
                 value={newRuleType}
                 onChange={(e) => setNewRuleType(e.target.value as any)}
                 className="fu-input"
                 style={{
-                  background: "rgba(255,255,255,0.05)", border: `1px solid ${border}`,
-                  borderRadius: 10, padding: "9px 32px 9px 14px", color: "rgba(255,255,255,0.9)",
+                  background: "rgba(58, 45, 77, 0.05)", border: `1px solid ${border}`,
+                  borderRadius: 10, padding: "9px 32px 9px 14px", color: "rgba(58, 45, 77, 0.9)",
                   fontSize: 13, cursor: "pointer", outline: "none",
                   appearance: "none", colorScheme: "dark",
                   fontWeight: 600,
@@ -1301,8 +1301,8 @@ export function FollowUpManager({ botName, accentColor }: Props) {
               className="fu-input"
               style={{
                 flex: 1, minWidth: 200,
-                background: "rgba(255,255,255,0.05)", border: `1px solid ${border}`,
-                borderRadius: 10, padding: "9px 15px", color: "rgba(255,255,255,0.95)",
+                background: "rgba(58, 45, 77, 0.05)", border: `1px solid ${border}`,
+                borderRadius: 10, padding: "9px 15px", color: "rgba(58, 45, 77, 0.95)",
                 fontSize: 13, outline: "none",
               }}
             />
@@ -1332,22 +1332,22 @@ export function FollowUpManager({ botName, accentColor }: Props) {
 
           {rules.length === 0 ? (
             <div style={{
-              background: "rgba(255,255,255,0.015)", border: `1px dashed ${border}`,
+              background: "rgba(58, 45, 77, 0.015)", border: `1px dashed ${border}`,
               borderRadius: 16, padding: "60px 24px", textAlign: "center",
               display: "flex", flexDirection: "column", alignItems: "center", gap: 14,
             }}>
               <div style={{
                 width: 48, height: 48, borderRadius: 16,
-                background: "rgba(255,255,255,0.03)", border: `1px solid ${border}`,
+                background: "rgba(58, 45, 77, 0.03)", border: `1px solid ${border}`,
                 display: "flex", alignItems: "center", justifyContent: "center",
-                color: "rgba(255,255,255,0.15)", marginBottom: 4,
+                color: "rgba(58, 45, 77, 0.37)", marginBottom: 4,
                 transform: "rotate(-5deg)",
               }}>
                 <Settings size={24} />
               </div>
               <div>
-                <div style={{ color: "rgba(255,255,255,0.4)", fontSize: 15, fontWeight: 700, marginBottom: 4 }}>No auto-rules defined</div>
-                <div style={{ color: "rgba(255,255,255,0.2)", fontSize: 13, maxWidth: 320, margin: "0 auto", lineHeight: 1.6 }}>
+                <div style={{ color: "rgba(58, 45, 77, 0.62)", fontSize: 15, fontWeight: 700, marginBottom: 4 }}>No auto-rules defined</div>
+                <div style={{ color: "rgba(58, 45, 77, 0.42)", fontSize: 13, maxWidth: 320, margin: "0 auto", lineHeight: 1.6 }}>
                   Define triggers that start follow-up sequences automatically when you send a message.
                 </div>
               </div>
@@ -1362,11 +1362,11 @@ export function FollowUpManager({ botName, accentColor }: Props) {
                   opacity: rule.enabled ? 1 : 0.5,
                 }}>
                   <div style={{
-                    background: rule.type === "phrase" ? `${accentColor}15` : "rgba(255,255,255,0.06)", 
+                    background: rule.type === "phrase" ? `${accentColor}15` : "rgba(58, 45, 77, 0.06)", 
                     borderRadius: 6,
                     padding: "3px 8px", 
                     fontSize: 10,
-                    color: rule.type === "phrase" ? accentColor : "rgba(255,255,255,0.4)", 
+                    color: rule.type === "phrase" ? accentColor : "rgba(58, 45, 77, 0.62)", 
                     textTransform: "uppercase", 
                     fontWeight: 800, 
                     flexShrink: 0,
@@ -1374,26 +1374,26 @@ export function FollowUpManager({ botName, accentColor }: Props) {
                   }}>
                     {rule.type}
                   </div>
-                  <span style={{ flex: 1, color: "rgba(255,255,255,0.85)", fontSize: 14, fontWeight: 500 }}>{rule.value}</span>
+                  <span style={{ flex: 1, color: "rgba(58, 45, 77, 0.85)", fontSize: 14, fontWeight: 500 }}>{rule.value}</span>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <button 
                       onClick={() => toggleRule(rule.id, !rule.enabled)}
                       style={{ 
                         background: "none", border: "none", cursor: "pointer", 
-                        color: rule.enabled ? "#10b981" : "rgba(255,255,255,0.15)", 
+                        color: rule.enabled ? "#9c5f9f" : "rgba(58, 45, 77, 0.37)", 
                         padding: 4, display: "flex", alignItems: "center",
                         transition: "all 0.2s ease",
                       }}
                     >
                       {rule.enabled ? <ToggleRight size={24} /> : <ToggleLeft size={24} />}
                     </button>
-                    <div style={{ width: 1, height: 16, background: "rgba(255,255,255,0.08)", margin: "0 4px" }} />
+                    <div style={{ width: 1, height: 16, background: "rgba(58, 45, 77, 0.08)", margin: "0 4px" }} />
                     <button 
                       onClick={() => setDeleteRuleId(rule.id)}
                       className="fu-btn"
                       style={{ 
-                        background: "rgba(239, 68, 68, 0.1)", border: "1px solid rgba(239, 68, 68, 0.2)",
-                        borderRadius: 7, cursor: "pointer", color: "#ef4444", padding: 6,
+                        background: "rgba(196, 72, 106, 0.1)", border: "1px solid rgba(196, 72, 106, 0.2)",
+                        borderRadius: 7, cursor: "pointer", color: "#c4486a", padding: 6,
                         display: "flex", alignItems: "center", justifyContent: "center",
                       }}
                     >
@@ -1411,9 +1411,9 @@ export function FollowUpManager({ botName, accentColor }: Props) {
       {section === "templates" && (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{
-            background: "rgba(255,255,255,0.025)", border: `1px solid ${border}`,
+            background: "rgba(58, 45, 77, 0.025)", border: `1px solid ${border}`,
             borderRadius: 12, padding: "13px 16px", fontSize: 12,
-            color: "rgba(255,255,255,0.4)", lineHeight: 1.65,
+            color: "rgba(58, 45, 77, 0.62)", lineHeight: 1.65,
           }}>
             Customize what each follow-up step says. Variables:&nbsp;
             <code style={{ color: accentColor }}>{"{{user_name}}"}</code>,&nbsp;
@@ -1429,11 +1429,11 @@ export function FollowUpManager({ botName, accentColor }: Props) {
               <div key={num} className="fu-card" style={{
                 background: cardBg, border: `1px solid ${border}`,
                 borderRadius: 16, overflow: "hidden",
-                boxShadow: "0 4px 16px rgba(0,0,0,0.1)",
+                boxShadow: "0 4px 16px rgba(103, 72, 138, 0.022)",
               }}>
                 <div style={{
                   padding: "14px 18px",
-                  background: "rgba(255,255,255,0.025)",
+                  background: "rgba(58, 45, 77, 0.025)",
                   borderBottom: `1px solid ${border}`,
                   display: "flex", alignItems: "center", justifyContent: "space-between",
                 }}>
@@ -1448,10 +1448,10 @@ export function FollowUpManager({ botName, accentColor }: Props) {
                       {num}
                     </div>
                     <div>
-                      <span style={{ color: "rgba(255,255,255,0.95)", fontWeight: 700, fontSize: 13.5 }}>
+                      <span style={{ color: "rgba(58, 45, 77, 0.95)", fontWeight: 700, fontSize: 13.5 }}>
                         Follow-up #{num}
                       </span>
-                      <span style={{ color: "rgba(255,255,255,0.3)", fontSize: 12, marginLeft: 10, fontWeight: 500 }}>
+                      <span style={{ color: "rgba(58, 45, 77, 0.52)", fontSize: 12, marginLeft: 10, fontWeight: 500 }}>
                         {templateDelayEdits[num] ? 
                           templateDelayEdits[num] < 60 ? 
                             `+${templateDelayEdits[num]} min` : 
@@ -1464,8 +1464,8 @@ export function FollowUpManager({ botName, accentColor }: Props) {
                   </div>
                   {t?.id && (
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                      <CheckCircle2 size={10} color="#10b981" />
-                      <span style={{ color: "rgba(255,255,255,0.2)", fontSize: 10, fontWeight: 600, textTransform: "uppercase" }}>
+                      <CheckCircle2 size={10} color="#9c5f9f" />
+                      <span style={{ color: "rgba(58, 45, 77, 0.42)", fontSize: 10, fontWeight: 600, textTransform: "uppercase" }}>
                         Saved {formatRelative(t.updatedAt, true)}
                       </span>
                     </div>
@@ -1475,7 +1475,7 @@ export function FollowUpManager({ botName, accentColor }: Props) {
                 <div style={{ padding: "18px", display: "flex", flexDirection: "column", gap: 14 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <div style={{ flex: 1 }}>
-                      <label style={{ display: "block", color: "rgba(255,255,255,0.35)", fontSize: 10, fontWeight: 800, marginBottom: 8, textTransform: "uppercase", letterSpacing: 1.2 }}>
+                      <label style={{ display: "block", color: "rgba(58, 45, 77, 0.57)", fontSize: 10, fontWeight: 800, marginBottom: 8, textTransform: "uppercase", letterSpacing: 1.2 }}>
                         Delay After Previous (Minutes)
                       </label>
                       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -1485,9 +1485,9 @@ export function FollowUpManager({ botName, accentColor }: Props) {
                             value={templateDelayEdits[num] || ""}
                             onChange={(e) => setTemplateDelayEdits((p) => ({ ...p, [num]: parseInt(e.target.value) || 0 }))}
                             style={{
-                              background: "rgba(255,255,255,0.03)", border: `1px solid ${border}`,
+                              background: "rgba(58, 45, 77, 0.03)", border: `1px solid ${border}`,
                               borderRadius: 10, padding: "10px 14px",
-                              color: "#fff", fontSize: 14, width: "100%", outline: "none",
+                              color: "#3a2d4d", fontSize: 14, width: "100%", outline: "none",
                               fontWeight: 600,
                               boxSizing: "border-box",
                               transition: "all 0.2s",
@@ -1495,7 +1495,7 @@ export function FollowUpManager({ botName, accentColor }: Props) {
                             className="delay-input"
                           />
                         </div>
-                        <span style={{ color: "rgba(255,255,255,0.2)", fontSize: 12, fontWeight: 500 }}>
+                        <span style={{ color: "rgba(58, 45, 77, 0.42)", fontSize: 12, fontWeight: 500 }}>
                           {templateDelayEdits[num] >= 60 ? 
                             `(${(templateDelayEdits[num] / 60).toFixed(1)} hours)` : 
                             null}
@@ -1510,16 +1510,16 @@ export function FollowUpManager({ botName, accentColor }: Props) {
                     rows={4}
                     className="fu-input"
                     style={{
-                      background: "rgba(255,255,255,0.03)", border: `1px solid ${border}`,
+                      background: "rgba(58, 45, 77, 0.03)", border: `1px solid ${border}`,
                       borderRadius: 12, padding: "12px 16px",
-                      color: "rgba(255,255,255,0.9)", fontSize: 13.5, lineHeight: 1.6,
+                      color: "rgba(58, 45, 77, 0.9)", fontSize: 13.5, lineHeight: 1.6,
                       resize: "vertical", outline: "none",
                       width: "100%", boxSizing: "border-box", fontFamily: "inherit",
                     }}
                     placeholder="Type your follow-up message template..."
                   />
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <div style={{ color: "rgba(255,255,255,0.15)", fontSize: 11, fontStyle: "italic" }}>
+                    <div style={{ color: "rgba(58, 45, 77, 0.37)", fontSize: 11, fontStyle: "italic" }}>
                      Variables allowed: {"{{user_name}}"}, {"{{days_waiting}}"}, ...
                     </div>
                     <button
@@ -1595,7 +1595,7 @@ export function FollowUpManager({ botName, accentColor }: Props) {
         onConfirm={deleteResolved}
         title="Clear Resolved Entries"
         message="Permanently delete all Replied, Stopped, and No-reply entries for this bot? This cannot be undone."
-        color="#ef4444"
+        color="#c4486a"
       />
     </div>
   );
