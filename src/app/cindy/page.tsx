@@ -701,9 +701,9 @@ function CindyContent() {
               onClick={() => router.push("/scraper")}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer border active:scale-95 shadow-sm whitespace-nowrap"
               style={{
-                background: "rgba(154, 116, 192, 0.1)",
-                borderColor: "rgba(154, 116, 192, 0.2)",
-                color: "#9a74c0",
+                background: "rgba(10, 102, 194, 0.08)",
+                borderColor: "rgba(10, 102, 194, 0.25)",
+                color: "#0A66C2",
               }}
             >
               <Linkedin size={13} strokeWidth={3} />

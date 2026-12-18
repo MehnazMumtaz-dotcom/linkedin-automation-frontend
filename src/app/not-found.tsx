@@ -16,7 +16,7 @@ import {
 // ── Quick-links to bots ────────────────────────────────────────────────────
 
 const BOTS = [
-  { name: "Scraper", href: "/scraper", color: "#9a74c0", icon: <Linkedin   size={16} />, desc: "Profile & posts data" },
+  { name: "Scraper", href: "/scraper", color: "#0A66C2", icon: <Linkedin   size={16} />, desc: "Profile & posts data" },
   { name: "Ceevee",  href: "/ceevee",  color: "#8766b8", icon: <Search     size={16} />, desc: "Prospect research" },
   { name: "Cara",    href: "/cara",    color: "#bc6288", icon: <UserCheck  size={16} />, desc: "Buyer persona" },
   { name: "Cindy",   href: "/cindy",   color: "#9c5f9f", icon: <Headphones size={16} />, desc: "Inbox & follow-ups" },

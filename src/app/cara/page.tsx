@@ -224,6 +224,8 @@ function CaraInner() {
   const [simSending, setSimSending] = useState(false);
   const [simSessionId, setSimSessionId] = useState<string | null>(null);
   const [simSessions, setSimSessions] = useState<SimSession[]>([]);
+  const simPersonaRef = useRef("");
+  const simTouchedRef = useRef(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   const showToast = useCallback(
@@ -405,6 +407,8 @@ function CaraInner() {
   // ── Staging simulation ──
   function startSimulation(persona: Persona | null) {
     setSelectedPersona(persona);
+    simPersonaRef.current = persona?.id || persona?._id || "";
+    simTouchedRef.current = false;
     setSimMessages([]);
     setSimSessions([]); // Clear previous persona's sessions immediately
     setSimInput("");
@@ -415,24 +419,32 @@ function CaraInner() {
         `session_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       );
       handleTabChange("staging");
-      loadSimSessions(persona.id || persona._id || "");
+      const personaId = persona.id || persona._id || "";
+      simPersonaRef.current = personaId;
+      void loadSimSessions(personaId).then((sessions) => {
+        const latest = sessions[0];
+        // Show the last conversation, unless a new one was already started.
+        if (!latest || simPersonaRef.current !== personaId || simTouchedRef.current) return;
+        loadSession(latest);
+      });
     } else {
       setSimSessionId(null);
     }
   }
 
-  async function loadSimSessions(personaId: string) {
-    if (!personaId) return;
+  async function loadSimSessions(personaId: string): Promise<SimSession[]> {
+    if (!personaId) return [];
     try {
       const res = await fetch(`/api/cara/simulate?personaId=${personaId}`);
       const data = await res.json();
-      if (data.success) {
-        // Only update if this is still the persona we care about
+      if (data.success && simPersonaRef.current === personaId) {
         setSimSessions(data.sessions || []);
+        return data.sessions || [];
       }
     } catch {
       /* silent */
     }
+    return [];
   }
 
   function loadSession(session: SimSession) {
@@ -449,6 +461,7 @@ function CaraInner() {
 
   async function sendSimMessage() {
     if (!simInput.trim() || !selectedPersona || simSending) return;
+    simTouchedRef.current = true;
     const userMsg: SimMessage = {
       role: "user",
       content: simInput,
@@ -571,9 +584,9 @@ function CaraInner() {
               onClick={() => router.push("/scraper")}
               className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer border active:scale-95 shadow-sm whitespace-nowrap"
               style={{
-                background: "rgba(154, 116, 192, 0.1)",
-                borderColor: "rgba(154, 116, 192, 0.2)",
-                color: "#9a74c0",
+                background: "rgba(10, 102, 194, 0.08)",
+                borderColor: "rgba(10, 102, 194, 0.25)",
+                color: "#0A66C2",
               }}
             >
               <Linkedin size={13} strokeWidth={3} />
@@ -870,6 +883,7 @@ function CaraInner() {
             onSend={sendSimMessage}
             onLoadSession={loadSession}
             onNewSession={() => {
+              simTouchedRef.current = true;
               setSimMessages([]);
               setSimSessionId(
                 `session_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -1993,6 +2007,30 @@ function ScriptLabTab({
 }) {
   const [selectedPersona, setSelectedPersona] = useState<Persona | null>(null);
   const [salesScript, setSalesScript] = useState("");
+  const [history, setHistory] = useState<SimSession[]>([]);
+  const labPersonaId = selectedPersona?.id || selectedPersona?._id || "";
+
+  const loadHistory = useCallback(async (personaId: string) => {
+    if (!personaId) return;
+    try {
+      const res = await fetch(`/api/cara/generate?personaId=${personaId}`);
+      const data = await res.json();
+      if (data.success) setHistory(data.runs || []);
+    } catch {
+      /* history is optional */
+    }
+  }, []);
+
+  useEffect(() => {
+    setHistory([]);
+    void loadHistory(labPersonaId);
+  }, [labPersonaId, loadHistory]);
+
+  function openRun(run: SimSession) {
+    const [asked, answer] = run.messages as Array<SimMessage & { analysis?: string; suggestedScript?: string }>;
+    setSalesScript(asked?.content || "");
+    setResult({ response: answer?.content, analysis: answer?.analysis, suggestedScript: answer?.suggestedScript });
+  }
   const [generating, setGenerating] = useState(false);
   const [result, setResult] = useState<{
     response?: string;
@@ -2035,17 +2073,20 @@ function ScriptLabTab({
           },
           salesScript,
           mode: "manual",
+          personaId: labPersonaId,
         }),
       });
       const data = await res.json();
-      if (data.success)
+      if (data.success) {
         setResult({
           response: data.response,
           analysis: data.analysis,
           suggestedScript: data.suggestedScript,
           personaInsights: data.personaInsights,
         });
-      else showToast(data.error || "Failed", "error");
+        if (data.saved) void loadHistory(labPersonaId);
+        else showToast("The analysis could not be saved to history.", "error");
+      } else showToast(data.error || "Failed", "error");
     } catch {
       showToast("Network error", "error");
     } finally {
@@ -2169,6 +2210,27 @@ function ScriptLabTab({
           {generating ? "Analyzing..." : "Analyze Script"}
         </button>
       </div>
+      {history.length > 0 && (
+        <div className="p-5 rounded-2xl border mb-6" style={{ background: "rgba(252, 248, 251, 0.6)", borderColor: "rgba(58, 45, 77, 0.08)" }}>
+          <h4 className="text-xs font-bold text-gray-400 uppercase flex items-center gap-2 mb-3">
+            <Clock size={12} />
+            Script history ({history.length})
+          </h4>
+          <div className="space-y-2 max-h-[220px] overflow-y-auto">
+            {history.map((run) => (
+              <button
+                type="button"
+                key={run.id || run.sessionId}
+                onClick={() => openRun(run)}
+                className="w-full text-left p-2.5 rounded-lg border border-white/5 bg-white/[0.02] hover:border-[#bc6288]/30 transition-all cursor-pointer text-xs"
+              >
+                <p className="font-semibold text-gray-300 line-clamp-1">{run.messages[0]?.content}</p>
+                <p className="text-gray-600 text-[10px] mt-0.5">{formatSessionTime(run.lastActivity)}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {result && (
         <div className="space-y-4 animate-fade-in">
           {result.response && (
@@ -2183,7 +2245,7 @@ function ScriptLabTab({
                 className="absolute -top-3 left-6 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg"
                 style={{
                   background: "#8a72bf",
-                  color: "#3a2d4d",
+                  color: "white",
                   border: "1px solid #a08acb",
                 }}
               >

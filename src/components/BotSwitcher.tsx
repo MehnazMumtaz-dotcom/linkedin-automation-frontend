@@ -164,7 +164,7 @@ export function BotSwitcher({ currentBotId }: { currentBotId: string }) {
                 <div
                   className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 shadow-lg"
                   style={{
-                    background: `linear-gradient(135deg, ${bot.color}, #8a72bf)`,
+                    background: bot.id === "scraper" ? "#0A66C2" : `linear-gradient(135deg, ${bot.color}, #8a72bf)`,
                   }}
                 >
                   <bot.icon size={18} color="white" strokeWidth={2.5} />

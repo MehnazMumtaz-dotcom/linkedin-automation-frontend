@@ -85,7 +85,7 @@ export default function AuthPage() {
 
         {/* Logo */}
         <div className="mb-8 text-center animate-fade-in">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br from-[#7a68b8] to-[#9a74c0] shadow-lg shadow-[#7a68b8]/30">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0A66C2] shadow-lg shadow-[#0A66C2]/30">
             <Linkedin size={32} fill="white" stroke="white" />
           </div>
           <h1 className="text-3xl font-bold tracking-tight">LinkedIn Scraper</h1>

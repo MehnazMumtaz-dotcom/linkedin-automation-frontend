@@ -642,7 +642,7 @@ function ScraperPageInner() {
       <header className="sticky top-0 z-50 border-b border-white/5 bg-[#fcf8fb]/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-y-3 px-4 sm:px-6 pr-16 sm:pr-20 py-4">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-linear-to-br from-[#7a68b8] to-[#9a74c0]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0A66C2]">
               <Linkedin size={18} fill="white" stroke="white" />
             </div>
             <div>
